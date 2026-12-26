@@ -1,0 +1,9 @@
+node_modules/
+*.pem
+*codes*/
+*-keys.txt
+*-tickets.txt
+get-everything.txt
+__pycache__/
+*segaaaa750*
+*admin*
