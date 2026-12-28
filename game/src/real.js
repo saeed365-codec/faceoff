@@ -22,10 +22,10 @@ const SURF={
  ice(u,v){const n=nz.f(u,v,5,5),c=Math.abs(nz.f(u,v,4,5,40)-.5),k=sst(0,.018,c),s=nz.n(u*200,v*9,200)>.9?1:0;return[k*.35+n*.12-s*.05,.86+n*.14+(1-k)*.22,.05+n*.12+s*.12+(1-k)*.4,0]}
 };
 const BUMP={tile:2.2,brick:5,plank:3,panel:3,rib:7,sand:3.4,grass:5,carpet:1.6,stone:6,ice:1.1};
-function surface(p){if(Real.tex[p])return Real.tex[p];const N=G.lite?256:512,f=SURF[p]||SURF.panel,H=new Float32Array(N*N),A=new Uint8Array(N*N*4),R=new Uint8Array(N*N*4),M=new Uint8Array(N*N*4);
+function surface(p){const N=G.lite?256:S.set.tex1k?1024:512,key=p+N;if(Real.tex[key])return Real.tex[key];const f=SURF[p]||SURF.panel,H=new Float32Array(N*N),A=new Uint8Array(N*N*4),R=new Uint8Array(N*N*4),M=new Uint8Array(N*N*4);
  for(let j=0,i=0;j<N;j++)for(let k=0;k<N;k++,i++){const q=f(k/N,j/N),c=clamp(q[1],0,1.25)*204;H[i]=q[0];A[i*4]=A[i*4+1]=A[i*4+2]=Math.min(255,c);A[i*4+3]=255;R[i*4]=255;R[i*4+1]=clamp(q[2],.03,1)*255;R[i*4+2]=clamp(q[3],0,1)*255;R[i*4+3]=255}
  const s=BUMP[p]*N/512,m=N-1;for(let j=0,i=0;j<N;j++)for(let k=0;k<N;k++,i++){const x=(H[j*N+((k-1)&m)]-H[j*N+((k+1)&m)])*s,y=(H[((j-1)&m)*N+k]-H[((j+1)&m)*N+k])*s,l=1/Math.hypot(x,y,1);M[i*4]=(x*l*.5+.5)*255;M[i*4+1]=(y*l*.5+.5)*255;M[i*4+2]=(l*.5+.5)*255;M[i*4+3]=255}
- const mk=(d,srgb)=>{const t=new T.DataTexture(d,N,N,T.RGBAFormat);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=G.lite?4:12;if(srgb)t.encoding=T.sRGBEncoding;t.needsUpdate=true;return t};return Real.tex[p]={map:mk(A,1),rough:mk(R),normal:mk(M)}}
+ const mk=(d,srgb)=>{const t=new T.DataTexture(d,N,N,T.RGBAFormat);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=G.lite?4:12;if(srgb)t.encoding=T.sRGBEncoding;t.needsUpdate=true;return t};return Real.tex[key]={map:mk(A,1),rough:mk(R),normal:mk(M)}}
 // paint colours of the toy look become calmer, weathered versions
 const calm=(c,a=.3,b=.8)=>{const q=new T.Color(c),l=q.r*.3+q.g*.59+q.b*.11;return q.lerp(new T.Color(l,l,l),a).multiplyScalar(b)};
 function realMat(p,c){const t=surface(p);return new T.MeshStandardMaterial({color:calm('#'+c,p==='grass'?.12:.26,p==='grass'?.62:.86),map:t.map,normalMap:t.normal,roughnessMap:t.rough,metalnessMap:t.rough,metalness:1,roughness:1,vertexColors:true,envMapIntensity:p==='ice'||p==='tile'?1:.75})}

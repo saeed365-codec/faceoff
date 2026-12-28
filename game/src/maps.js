@@ -1,6 +1,7 @@
 // ---------- fifteen original arenas, each made of solid blocks plus decoration ----------
 const texCache={};
-function patternTex(p){if(texCache[p])return texCache[p];const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');let sd=7;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
+// with 1024x textures the same pattern is drawn four times finer, with grain and small scratches on top
+function patternTex(p){const fine=S.set.tex1k&&!G.lite?4:1,key=p+fine;if(texCache[key])return texCache[key];const c=document.createElement('canvas');c.width=c.height=256*fine;const x=c.getContext('2d');x.scale(fine,fine);let sd=7;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
  x.fillStyle='#f4f4f4';x.fillRect(0,0,256,256);const line=(X,Y,W,H,a)=>{x.fillStyle=`rgba(0,0,0,${a})`;x.fillRect(X,Y,W,H)},lite=(X,Y,W,H,a)=>{x.fillStyle=`rgba(255,255,255,${a})`;x.fillRect(X,Y,W,H)};
  for(let i=0;i<1500;i++)line(r()*256,r()*256,1+r()*3,1+r()*2,r()*.05);
  if(p==='tile')for(let i=0;i<2;i++)for(let j=0;j<2;j++){line(i*128,j*128,128,128,((i+j)%2)*.07);line(i*128,j*128,128,3,.22);line(i*128,j*128,3,128,.22);lite(i*128+4,j*128+4,120,2,.7)}
@@ -11,7 +12,8 @@ function patternTex(p){if(texCache[p])return texCache[p];const c=document.create
  if(p==='sand'||p==='grass'||p==='carpet')for(let i=0;i<(p==='carpet'?5000:1500);i++)line(r()*256,r()*256,p==='grass'?2:3,p==='grass'?7:2,.03+r()*.09);
  if(p==='stone')for(let j=0;j<4;j++)for(let i=-1;i<3;i++){const X=i*96+(j%2)*48;line(X,j*64,96,64,r()*.15);line(X,j*64,96,4,.3);line(X,j*64,4,64,.3);lite(X+5,j*64+5,86,3,.4)}
  if(p==='ice')for(let i=0;i<40;i++){x.strokeStyle=`rgba(60,130,170,${r()*.2})`;x.beginPath();const X=r()*256,Y=r()*256;x.moveTo(X,Y);x.quadraticCurveTo(X+r()*80-40,Y+r()*80-40,X+r()*140-70,Y+r()*140-70);x.stroke()}
- const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;t.encoding=T.sRGBEncoding;return texCache[p]=t}
+ if(fine>1){for(let i=0;i<16000;i++)(r()<.5?line:lite)(r()*256,r()*256,.25+r()*.5,.25+r()*.5,r()*.09);for(let i=0;i<90;i++){x.strokeStyle=`rgba(${r()<.5?'0,0,0':'255,255,255'},${.05+r()*.12})`;x.lineWidth=.2+r()*.3;x.beginPath();const X=r()*256,Y=r()*256,a=r()*6.3,l=4+r()*22;x.moveTo(X,Y);x.lineTo(X+Math.cos(a)*l,Y+Math.sin(a)*l);x.stroke()}}
+ const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=fine>1?16:8;t.encoding=T.sRGBEncoding;return texCache[key]=t}
 const DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
 const MAPS={
  rink:{name:'Center Ice',slot:'Arena',sky:['#2f7fd6','#bfe6ff'],sun:'#fff4dc',amb:.62,hx:18,hz:22,floor:'ice#dff3fb',wall:'panel#f7fbff',wh:3,make(m){

@@ -106,7 +106,7 @@ function pistol(k,o){const l=o.l,w=o.w,h=o.h,y=.052;k.E(o.body,[[.028,.036],[.03
 const tmpC=new T.Color(),dec64=(t,A)=>{const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new A(u.buffer)};
 // finish: a colour set from WRAPS. skin colours win over factory colours
 function slotLook(id,own,fin){const w=WEAPONS[id],C=SLOT_C.slice(),M=SLOT_MR.map(m=>m.slice()),mix=(x,y,t)=>'#'+new T.Color(x).lerp(new T.Color(y),t).getHexString();const src=own?SKIN_MODEL[own]:w;for(const k in src.col||{})C[k]=src.col[k];for(const k in src.mr||{})M[k]=src.mr[k];
- if(fin){const[a,b,c,d]=fin.p;C[0]=a;C[1]=mix(b,'#3a3d42',.35);C[2]=c;C[3]=d;C[4]=mix(a,'#d5dbe2',.45);C[5]=mix(b,'#111111',.5);C[7]=c;C[9]=d;if(fin.glow)M[2][2]=M[7][2]=.55;if(fin.shine){M[0]=[1,.18,0];M[2]=[1,.3,0];M[7]=[1,.3,0]}}return{C,M}}
+ if(fin){const[a,b,c,d]=fin.p;C[0]=a;C[1]=mix(b,'#3a3d42',.35);C[2]=c;C[3]=d;C[4]=mix(a,'#d5dbe2',.45);C[5]=mix(b,'#111111',.5);C[7]=c;C[9]=d;if(fin.glow)M[2][2]=M[7][2]=.55;if(fin.glass){M[0]=[.55,.02,0];M[1]=[.7,.08,0];M[2]=[.5,.04,0];M[4]=[1,.05,0];M[5]=[.4,.1,0];M[7]=[.5,.04,0];C[9]='#2a3550';C[3]=d}else if(fin.shine){M[0]=[1,.18,0];M[2]=[1,.3,0];M[7]=[1,.3,0]}}return{C,M}}
 let ENV=null;const gunMats={},NOVA={value:0};
 // the living wraps are drawn by the graphics card: drifting gas, stars that twinkle, waves that run outwards
 const NOVA_GL=`uniform float nt;
@@ -122,6 +122,9 @@ vec4 nova(vec2 u){float t=nt;vec2 q=vec2(nf(u*2.+t*.07),nf(u*2.-t*.05+5.));float
  float br=nn(u*vec2(5.,70.)),g=exp(-pow((fract((u.x+u.y)*.4-t*.16)-.5)*13.,2.));vec2 l=abs(fract(u*4.+vec2(u.y,-u.x)*4.)-.5);float e=smoothstep(.03,.055,min(l.x,l.y));vec3 c=mix(vec3(.3,.13,.01),vec3(1.,.55,.1)*(.78+.3*br),e);return vec4(c+vec3(1.,.8,.4)*g*.5,.1+g*.8);
 #elif NOVA==5
  vec3 z=nv3(u*4.5),y=nv3(u*9.+3.);float s=pow(.5+.5*sin(z.z*50.+t*(1.+z.z*2.)),6.),k=pow(.5+.5*sin(y.z*90.+t*2.6),24.);vec3 c=mix(vec3(.1,.42,.75),vec3(.7,.93,1.),z.z*.75+s*.4)*(.65+.35*smoothstep(0.,.35,z.y))+vec3(.9,1.,1.)*(smoothstep(.05,.0,z.y)*.5+k*1.2);return vec4(c,.28+s*.25+k*.7);
+#elif NOVA==13
+ vec2 g=u*vec2(1.6,2.2);g.y+=t*.12;float row=floor(g.y);vec2 p=vec2(fract(g.x)-.5,fract(g.y));float ch=abs(p.y-.62+abs(p.x)*.9),v=smoothstep(.16,.13,ch)*smoothstep(.5,.44,abs(p.x)),ed=smoothstep(.02,.0,abs(ch-.145));float h=nh(vec2(row,3.)),pulse=pow(.5+.5*sin(t*2.2-g.y*1.1),4.);
+ vec3 bg=mix(vec3(.03,.012,.09),vec3(.13,.03,.3),f)+vec3(.35,.12,.7)*pow(q.x,5.)*2.;vec3 au=mix(vec3(.95,.55,.08),vec3(1.,.9,.45),clamp(p.y*1.2+.2*sin(u.x*40.),0.,1.));vec3 c=mix(bg,au*(.55+pulse*.8),v);c+=vec3(1.,.93,.7)*ed*.5;float ry=pow(max(0.,sin(atan(p.y-.62,p.x)*8.+t)),18.);c+=vec3(.5,.35,1.)*ry*(1.-v)*.18+ns(u,10.)*vec3(1.,.9,.6);return vec4(c,.12+v*pulse*.65+ed*.3);
 #elif NOVA==11
  vec2 g=u*1.5,i=floor(g);g.x+=.5*mod(i.y,2.);i=floor(g);vec2 o=fract(g)-.5;float h=nh(i+2.),d=length(o),a=atan(o.y,o.x),R=.4,sw=smoothstep(-.12,.12,sin(a*4.+d*22.-t*(1.+h)*(h>.5?1.:-1.)));vec3 A=h<.34?vec3(.95,.07,.24):h<.67?vec3(.03,.42,.8):vec3(.98,.5,.04);vec3 c=mix(vec3(.98,.36,.57),vec3(1.,.55,.71),.5+.5*sin(u.x*3.+u.y*5.+t*.4));
  vec2 k=u*9.,ki=floor(k);float kh=nh(ki),kr=kh*6.28;vec2 kp=fract(k)-.5;kp=vec2(cos(kr)*kp.x+sin(kr)*kp.y,-sin(kr)*kp.x+cos(kr)*kp.y);float sp=step(.45,nh(ki+7.))*smoothstep(.09,.06,length(vec2(max(abs(kp.x)-.2,0.),kp.y)));vec3 S=kh<.3?vec3(1.):kh<.6?vec3(.1,.7,.4):vec3(1.,.8,.05);c=mix(c,S,sp);float m=smoothstep(R+.012,R-.012,d);c=mix(c,mix(vec3(1.,.95,.88),A,sw),m);c=mix(c,A*.8,smoothstep(.022,.012,abs(d-R)));c+=vec3(.6)*exp(-pow(length(o-vec2(-.13,.15))*9.,2.))*m;return vec4(c,.07);

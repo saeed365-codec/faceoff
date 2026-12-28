@@ -2,14 +2,14 @@
 """Writes the Faceoff website into ../docs/.
   python3 build_site.py https://your-address.example     (address known: adds the search-engine files)
   python3 build_site.py                                  (no address yet)"""
-import json, pathlib, shutil, sys, html
+import json, pathlib, shutil, sys, html, re
 R=pathlib.Path(__file__).parent; O=R.parent/'docs'; URL=(sys.argv[1].rstrip('/')+'/') if len(sys.argv)>1 else ''
 e=html.escape
-WEAPONS=[('kestrel','Key Rifle'),('storm','Stormcaller'),('comet','Comet Tube'),('lobber','Gumball Gunner'),('longcast','Longcast'),('marble','Black Marble'),('barnstorm','Barnstorm'),('crescent','Crescent')]
+WEAPONS=[('kestrel','Key Rifle'),('storm','Stormcaller'),('comet','Comet Tube'),('lobber','Gumball Gunner'),('longcast','Longcast'),('marble','Black Marble'),('barnstorm','Barnstorm'),('crescent','Crescent'),('glacier','Glacier'),('torch','Flame Machine'),('fireflies','Fireflies'),('gate','Gatekeeper')]
 MAPS=['Center Ice','Lantern Pier','Four Corners','Fossil Hall','Old Rampart','Night Office','Tide Pool','Dune Fort','Last Train','Toy Attic','Midnight Square','Sandbar Beach','Sugar Street','Hollow Manor','Blossom Yard']
 EN=dict(lang='en',dir='ltr',file='index.html',other='ar.html',otherl='العربية',otherc='ar',
  title='Faceoff: free offline shooter game in one HTML file',
- desc='Faceoff is a free offline shooter game for PC, Android and iPad. 42 weapons, 15 arenas, bots and online rooms with friends, all in one small HTML file. Download it or play in your browser.',
+ desc='Faceoff is a free offline shooter game for PC, Android and iPad. 49 weapons, 15 arenas, bots and online rooms with friends, all in one small HTML file. Download it or play in your browser.',
  nav=[('#game','The game'),('#weapons','Weapons'),('#maps','Maps'),('#start','How to start'),('#faq','Questions')],
  h1='The offline shooter that fits in one file',
  sub='Pick a weapon, pick an arena and play. Faceoff needs no installer, no account and no internet. When a friend is around, open a room and face off online.',
@@ -17,9 +17,9 @@ EN=dict(lang='en',dir='ltr',file='index.html',other='ar.html',otherl='العرب
  gameh='Rounds are short. One more is always tempting.',gamep='You have 150 health, four weapon slots and ninety seconds. First team to five rounds wins.',
  shots=[('p_candy.jpg','Sugar Street, with the Key Rifle'),('p_year.jpg','Midnight Square, with the Ultranova wrap'),('p_beach.jpg','Sandbar Beach, with the Barnstorm'),('p_manor.jpg','Hollow Manor, where the lights are off')],
  prev='Previous picture',next='Next picture',
- facts=[('42','weapons'),('15','arenas'),('15','match types'),('8','bot levels')],
- modesh='Fifteen ways to play',modes=[('1v1 to 5v5','The classic. Knock out the other team, first to five rounds.'),('Golden Hat','Wear the hat and earn a point a second.'),('Hot Potato','Touch someone to pass it on before it goes off.'),('Lucky Dip','Everyone gets the same surprise weapons every 20 seconds.'),('Trade Day','A knockout swaps your weapons with theirs.'),('Hot Floor','Orange circles turn into fire. Keep moving.'),('Pea Soup','Fog so thick you see fifteen metres.'),('Gun Climb','Every knockout hands you the next weapon.'),('Moon Bounce','Very low gravity, very long jumps.'),('One Tap','Any hit is a knockout.'),('Swarm','4v4 with respawns, first to thirty.')],
- weph='42 weapons, each with its own way to draw, reload and show off',wepp='Rifles, a bazooka, a bow that lets you jump twice, a katana that sends bullets back, sticky C4 and a whistle that speeds up your team. Earn keys by winning, then change the look of every weapon.',
+ facts=[('49','weapons'),('15','arenas'),('15','match types'),('8','bot levels')],
+ modesh='Fifteen ways to play',modes=[('1v1 to 5v5','The classic. Knock out the other team, first to five rounds.'),('Golden Hat','Wear the hat and earn a point a second.'),('Hot Potato','Touch someone to pass it on before it goes off.'),('Lucky Dip','Everyone gets the same surprise weapons every 20 seconds.'),('Trade Day','A knockout swaps your weapons with theirs.'),('Hot Floor','Orange circles turn into fire. Keep moving.'),('Pea Soup','Fog so thick you see fifteen metres.'),('Gun Climb','Every knockout hands you the next weapon.'),('Moon Bounce','Very low gravity, very long jumps.'),('One Tap','Any hit is a knockout.'),('Swarm','4v4 with respawns, first to thirty.'),('Ranked','Opens at level 50. Win to climb from Bronze to the top.')],
+ weph='49 weapons, each with its own way to draw, reload and show off',wepp='Rifles, a bazooka, a bow that lets you jump twice, a katana that sends bullets back, sticky C4, a rifle that freezes people and a shield with 1000 health. Earn keys by winning, then change the look of every weapon.',
  mapsh='Fifteen arenas, from a skating rink to a haunted manor',
  starth='Playing in under a minute',steps=[('Download','Press the button. You get one file called Faceoff.html.'),('Open it','On a computer, double-click it and choose Chrome. On Android, open it with Chrome from your downloads.'),('Face off','Choose a bot level from Noob to Ultra Insane and press Play. It keeps working with the internet off.')],
  ios='On iPhone and iPad, use “Play in the browser”. iOS does not run a downloaded HTML file as a game.',
@@ -30,7 +30,7 @@ EN=dict(lang='en',dir='ltr',file='index.html',other='ar.html',otherl='العرب
  fail='The download did not start here. Open the site in your browser and try again.')
 AR=dict(EN,lang='ar',dir='rtl',file='ar.html',other='index.html',otherl='English',otherc='en',
  title='Faceoff: لعبة شوتر مجانية بدون نت في ملف واحد',
- desc='حمّل Faceoff، لعبة شوتر مجانية تشتغل بدون نت على الكمبيوتر والأندرويد والآيباد. 42 سلاحًا و15 ساحة وبوتات، وأونلاين مع أصحابك، كلها في ملف HTML صغير.',
+ desc='حمّل Faceoff، لعبة شوتر مجانية تشتغل بدون نت على الكمبيوتر والأندرويد والآيباد. 49 سلاحًا و15 ساحة وبوتات، وأونلاين مع أصحابك، كلها في ملف HTML صغير.',
  nav=[('#game','اللعبة'),('#weapons','الأسلحة'),('#maps','الساحات'),('#start','كيف تبدأ'),('#faq','أسئلة')],
  h1='لعبة شوتر كاملة بدون نت، في ملف واحد',
  sub='اختر سلاحك وساحتك والعب. لا تثبيت ولا حساب ولا إنترنت. ولما يكون صاحبك موجودًا، افتح غرفة والعبا أونلاين.',
@@ -38,9 +38,9 @@ AR=dict(EN,lang='ar',dir='rtl',file='ar.html',other='index.html',otherl='English
  gameh='الجولة قصيرة، ودائمًا تقول: واحدة كمان',gamep='عندك 150 صحة وأربع خانات سلاح وتسعون ثانية. أول فريق يفوز بخمس جولات يكسب.',
  shots=[('p_candy.jpg','Sugar Street مع سكن Key Rifle'),('p_year.jpg','Midnight Square مع راب Ultranova'),('p_beach.jpg','Sandbar Beach مع Barnstorm'),('p_manor.jpg','Hollow Manor، والأنوار مطفأة')],
  prev='الصورة السابقة',next='الصورة التالية',
- facts=[('42','سلاحًا'),('15','ساحة'),('15','نوع مباراة'),('8','مستويات بوت')],
- modesh='خمس عشرة طريقة للعب',modes=[('1v1 إلى 5v5','الطور الأساسي: اهزم الفريق الثاني، وأول من يصل خمس جولات يفوز.'),('Golden Hat','البس القبعة الذهبية واكسب نقطة كل ثانية.'),('Hot Potato','المس لاعبًا لتعطيه البطاطس قبل ما تنفجر.'),('Lucky Dip','أسلحة مفاجئة للجميع كل 20 ثانية.'),('Trade Day','كل من تهزمه تتبادل معه الأسلحة.'),('Hot Floor','الدوائر البرتقالية تتحول إلى نار، لا تقف.'),('Pea Soup','ضباب كثيف، ترى خمسة عشر مترًا فقط.'),('Gun Climb','كل هزيمة تعطيك السلاح التالي.'),('Moon Bounce','جاذبية ضعيفة وقفزات طويلة.'),('One Tap','أي إصابة تكفي.'),('Swarm','4v4 مع رجوع مستمر، وأول من يصل ثلاثين.')],
- weph='42 سلاحًا، لكل واحد حركة سحب وتلقيم واستعراض خاصة به',wepp='بنادق وبازوكا وقوس يقفز بك مرتين وكاتانا ترد الرصاص وC4 لاصقة وصفارة تسرّع فريقك. اكسب المفاتيح بالفوز ثم غيّر شكل كل سلاح.',
+ facts=[('49','سلاحًا'),('15','ساحة'),('15','نوع مباراة'),('8','مستويات بوت')],
+ modesh='خمس عشرة طريقة للعب',modes=[('1v1 إلى 5v5','الطور الأساسي: اهزم الفريق الثاني، وأول من يصل خمس جولات يفوز.'),('Golden Hat','البس القبعة الذهبية واكسب نقطة كل ثانية.'),('Hot Potato','المس لاعبًا لتعطيه البطاطس قبل ما تنفجر.'),('Lucky Dip','أسلحة مفاجئة للجميع كل 20 ثانية.'),('Trade Day','كل من تهزمه تتبادل معه الأسلحة.'),('Hot Floor','الدوائر البرتقالية تتحول إلى نار، لا تقف.'),('Pea Soup','ضباب كثيف، ترى خمسة عشر مترًا فقط.'),('Gun Climb','كل هزيمة تعطيك السلاح التالي.'),('Moon Bounce','جاذبية ضعيفة وقفزات طويلة.'),('One Tap','أي إصابة تكفي.'),('Swarm','4v4 مع رجوع مستمر، وأول من يصل ثلاثين.'),('Ranked','يفتح عند المستوى 50. افوز واطلع من Bronze للقمة.')],
+ weph='49 سلاحًا، لكل واحد حركة سحب وتلقيم واستعراض خاصة به',wepp='بنادق وبازوكا وقوس يقفز بك مرتين وكاتانا ترد الرصاص وC4 لاصقة وبندقية تجمّد الخصم ودرع صحته 1000. اكسب المفاتيح بالفوز ثم غيّر شكل كل سلاح.',
  mapsh='خمس عشرة ساحة، من حلبة الجليد إلى البيت المسكون',
  starth='تلعب خلال أقل من دقيقة',steps=[('حمّل','اضغط الزر، وينزل لك ملف واحد اسمه Faceoff.html.'),('افتحه','على الكمبيوتر اضغط عليه مرتين واختر Chrome. على الأندرويد افتحه بـChrome من التنزيلات.'),('العب','اختر مستوى البوت من Noob إلى Ultra Insane واضغط Play. تستمر اللعبة حتى والنت مقطوع.')],
  ios='على الآيفون والآيباد استعمل «العب من المتصفح»، لأن iOS لا يشغّل ملف HTML المحمّل كلعبة.',
@@ -126,4 +126,4 @@ def build(out,preview):
     if not preview:
         (out/'robots.txt').write_text('User-agent: *\nAllow: /\n'+(f'Sitemap: {URL}sitemap.xml\n' if URL else ''))
         if URL: (out/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{URL}{f}</loc></url>\n' for f in('','ar.html'))+'</urlset>\n')
-build(O,False); (O/'.nojekyll').write_text(''); print('ok',URL or '(no address yet)')
+build(O,False); V=re.search(r"\bVERSION=[\"'`]([^\"'`]+)",(O/'Faceoff.html').read_text(encoding='utf-8')); assert V; (O/'version.json').write_text(json.dumps({'version':V[1],'text':'Ranked, 7 new weapons, 76 new skins, free codes and a lot more.'})+'\n'); (O/'.nojekyll').write_text(''); print('ok',URL or '(no address yet)')
