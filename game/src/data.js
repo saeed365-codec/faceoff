@@ -1,7 +1,7 @@
 // ---------- Faceoff: all game data (every weapon, name and number here is original) ----------
-const VERSION='2.1.0';
+const VERSION='2.1.1';
 // the website: the game asks it for the newest version, and sends the player there to update
-const SITE='https://saeed365-codec.github.io/faceoff/';
+const SITE='https://saeed365-codec.github.io/faceoff/',REPO='https://raw.githubusercontent.com/saeed365-codec/faceoff/main/';
 // bug reports and ideas: the player's own mail program opens with the text, the player sends it
 const MAILTO='yahiaelite750@gmail.com';
 const TAU=Math.PI*2, clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
