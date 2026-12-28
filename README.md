@@ -4,7 +4,7 @@ Faceoff is a first-person arena shooter that runs in Chrome. Download one small 
 
 [![Watch the 40-second Faceoff trailer](docs/img/readme-trailer.webp)](docs/trailer.mp4)
 
-**[Watch the trailer (40 seconds, with sound)](docs/trailer.mp4)** · **[Download the game (zip)](https://github.com/saeed365-codec/faceoff/raw/main/game/Faceoff.zip)** · [العربية](#faceoff-لعبة-شوتر-مجانية-بدون-نت)
+Trailer, 40 seconds with sound: **[wide 16:9](https://github.com/saeed365-codec/faceoff/raw/main/trailer/Faceoff-trailer-16x9.mp4)**, **[upright 9:16](https://github.com/saeed365-codec/faceoff/raw/main/trailer/Faceoff-trailer-9x16.mp4)** · **[Download the game (zip)](https://github.com/saeed365-codec/faceoff/raw/main/game/Faceoff.zip)** · [العربية](#faceoff-لعبة-شوتر-مجانية-بدون-نت)
 
 ## How to play
 
