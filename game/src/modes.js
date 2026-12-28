@@ -26,6 +26,11 @@ const RULES={
    R.k=(R.k||0)-dt;if(R.k<=0&&x.t>0){R.k=x.t<2.5?.16:x.t<5?.32:.75;const d=h.pos.distanceTo(m.me.pos);if(d<26)Snd.tickK(x.t<2.5?1500:1150,.5/(1+d*.12))}if(R.h!==x.h){if(h===m.me){Snd.beep(true);HUD.banner('You have the potato','Touch someone, quick',1.3,false)}else if(R.h===m.me.id)HUD.banner('Passed it','Now run',1,true);R.h=x.h}},
   note(m){const x=m.x,h=actOf(m,x.h);return h?`${h===m.me?'You have':h.name+' has'} it: ${Math.max(0,x.t).toFixed(0)}`:''},
   mine(m){return m.x.h===m.me.id}},
+ // everyone for themselves: points for knockouts, more for the head
+ solo:{init(m){m.x={p:{}};m.rv.say={}},
+  gone(m,t,by,head){if(by===t)return;const p=m.x.p||(m.x.p={}),n=p[by.id]=(p[by.id]||0)+m.mode.pts[head?1:0],left=m.mode.win-n;if(left>0&&left<=50&&!m.rv.say[by.id]){m.rv.say[by.id]=1;Snd.beep(by!==m.me);HUD.banner(by===m.me?`${left} points to go`:`${by.name}: ${left} points to go`,by===m.me?'One more push':'Stop them',1.6,by===m.me)}},
+  note(m){const b=m.actors.slice().sort((x,y)=>m.points(y)-m.points(x))[0],n=m.points(b);return!n?`First to ${m.mode.win} points`:b===m.me?`You lead with ${n} of ${m.mode.win}`:`${b.name} leads with ${n} of ${m.mode.win}`},
+  mine(m){const n=m.points(m.me);return n>0&&m.actors.every(a=>m.points(a)<=n)}},
  // the same surprise weapons for everyone, new ones every twenty seconds
  dip:{init(m){m.x={n:1+(Math.random()*1e6|0),t:20}},tick(m,dt){const x=m.x;x.t-=dt;if(x.t<=0){x.n++;x.t=20}},
   kit(n){const r=seeded(n*31+7);return[0,1,2,3].map(s=>pickN(bySlot(s).filter(w=>w.id!=='patch'),1,r)[0].id)},

@@ -1,6 +1,6 @@
 # Faceoff
 
-A free offline arena shooter in one HTML file. 49 weapons, 21 arenas, 23 modes, bots and online rooms.
+A free offline arena shooter in one HTML file. 49 weapons, 21 arenas, 24 modes, bots and online rooms.
 Faceoff is an original game with its own characters, weapons, arenas and music.
 
 - `docs/` the website, with the game to download or play
