@@ -1,5 +1,5 @@
 // ---------- Faceoff: all game data (every weapon, name and number here is original) ----------
-const VERSION='2.1.2';
+const VERSION='2.1.3';
 // the website: the game asks it for the newest version, and sends the player there to update
 const SITE='https://saeed365-codec.github.io/faceoff/',REPO='https://raw.githubusercontent.com/saeed365-codec/faceoff/main/';
 // bug reports and ideas: the player's own mail program opens with the text, the player sends it
@@ -231,6 +231,7 @@ const CHARS={
  lumen:{cost:55,name:'Lumen',skin:'#ffe2a0',suit:'#5b3a5e',trim:'#e8b04a',hair:'#f0d9b0',extra:'lamp'},
  tock:{cost:70,name:'Tock',skin:'#e9e0c8',suit:'#4a3328',trim:'#c9973b',hair:'#c9973b',extra:'clock'},
  nimbus:{cost:80,name:'Nimbus',skin:'#6f7fb0',suit:'#26304f',trim:'#ffd34d',hair:'#eef4fb',extra:'storm'},
+ huss:{cost:30,name:'Huss Huss Huss',skin:'#c08a5e',suit:'#3b3a6b',trim:'#f3e7c9',hair:'#f2b84b',extra:'hush'},
  dev:{name:'Dev',skin:'#e8b98c',suit:'#2b2f3c',trim:'#ffc928',hair:'#4a3a35',extra:'mesh'}
 };
 const BOT_NAMES=['Waffle','Nova','Carlo','Tom','Mark','Ben','Karla','Sara','Bean'];
