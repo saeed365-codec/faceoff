@@ -47,6 +47,11 @@ const SWING={
  heavy:{d:.86,hit:.22,a:[[-.02,.17,.14,1.25,-.15,-.25,-.12,-.13,-.24,-1.3,.15,.12],[.14,.1,.1,.6,-.8,-.85,-.36,-.06,-.18,-.7,.95,1.1]]},
  fists:{d:.26,hit:.05,a:[[0,0,0,0,0,0,0,0,0,0,0,0]]},saw:{d:.16,hit:.03,a:[[0,0,0,0,0,0,0,0,0,0,0,0]]},twin:{d:.32,hit:.05,a:[[0,0,0,0,0,0,0,0,0,0,0,0]]},spear:{d:.56,hit:.1,a:[[.03,0,.2,0,.03,0,-.09,.05,-.42,.02,.05,0]]}};
 const styleOf=id=>metaOf(id).style;
+// Sunkeeper: s keeps the angle and how fast the planets run. They idle, a shot winds them up, and a reload (out 0 to 1)
+// stops them, folds the rings flat and dims the sun. k: aiming, ins: looking at the weapon, pop: how much the sun flares
+function runSky(s,P,dt,{out=0,ins=0,k=0,pop=0}={}){const t=G.time;s.v+=((1+ins*7)*(1-out)-s.v)*(1-Math.exp(-(out?7:1.5)*dt));s.a=(s.a+s.v*dt)%(TAU*100);const f=(1-out)*(1-k*.45);
+ SKY.forEach((q,i)=>{const o=P['orb'+i];o.rotation.set((q.x+Math.sin(t*.45+i*2)*.16+ins*Math.sin(t*2.2+i*2.1)*.7)*f,(q.y+Math.cos(t*.37+i*2)*.16+ins*Math.cos(t*1.9+i*2.1)*.7)*f,s.a*q.v);o.scale.setScalar(1-out*.12*i-k*.06*i)});
+ P.sun.rotation.z=-s.a*.35;P.sun.scale.setScalar((1-out*.62)*(1+pop+Math.sin(t*3.1)*.03+ins*.18));P.wheel0.rotation.x=s.a*1.1;P.wheel1.rotation.x=-s.a*1.76+.3}
 class ViewModel{
  constructor(m){this.m=m;this.root=new T.Group();vmScene.add(this.root);const c=m.me.char;this.R=new Hand(c,false);this.L=new Hand(c,true);this.b=new T.Group();this.b2=new T.Group();this.root.add(this.b,this.b2);this.id='';this.sig='';this.va=null;this.fs=9;this.rec=0;this.rv=0;this.draw=1;this.sx=this.sy=0;this.o=V3();this.v=V3();this.nock=V3();this.e=new T.Euler();this.st={};this.cache={};this.n=0;this.land=0;this.eq=1;this.ins=0;this.ep=this.ip=0;this.x={o:V3(),v:V3(),nock:this.nock,st:this.st,cue:(t,...a)=>this.cue(t,a),casing:(x,y,z,s,k)=>this.casing(x,y,z,s,k)};
   // muzzle flash
@@ -91,9 +96,10 @@ class ViewModel{
   if(q.charm){q.charm.rotation.z=Math.sin(t*3)*.12+bob*18-this.sx*4;q.charm.rotation.x=this.rec*.6}return true}
  // Loose Bits: rings of cubes drift, jump with a shot, scatter in a reload and snap back
  bits(P,fs,r,k){const t=G.time,hit=Math.exp(-fs*9),out=r?kf(r,.1,0,.3,1,.72,1,.84,0):0,ins=this.ins>0?Math.sin((this.p1||0)*Math.PI):0;for(let i=0;P['bit'+i];i++){const q=P['bit'+i],o=q.userData.o,c=1-k*.7,s=1+hit*(.14+i*.06)*c+out*(.7+i*.2)+ins*(.35+i*.14);q.position.set(o.x+Math.sin(t*1.9+i*1.7)*.0022*c*i,o.y+Math.cos(t*1.6+i*2.1)*.0026*c*i-out*.012*i,o.z-hit*.006*i*c-ins*.012*i-Math.sin(t*1.3+i)*.002*i);q.rotation.z=Math.sin(t*.8+i)*.05*i*c+(i%2?1:-1)*(out*2.4+ins*TAU*.5+hit*.3*c);q.scale.set(s,s,1+out*.4)}}
+ sky(P,fs,r,k,dt){const s=this.orr||(this.orr={a:0,v:1});if(fs<=dt)s.v=Math.min(s.v+2.2,13);runSky(s,P,dt,{out:r?kf(r,.1,0,.24,1,.56,1,.72,0):0,ins:this.ins>0?Math.sin((this.p1||0)*Math.PI):0,k,pop:Math.exp(-fs*14)*.3+(r?bump(r,.6,.82)*.55:0)})}
  // ---- guns ----
  gun(w,q,m,k,dt,inp){const t=G.time,M=q.meta,P=q.P,b=this.b,b2=this.b2,L=this.L,R=this.R,x=this.x,fs=this.fs,two=w.slot===1,hx=two?.085:M.w?.13:.105,hy=two?-.125:M.w?-.2:-.128,hz=two?-.36:-.3;const az=M.bow?-.42:two?-.4:M.w?-.3:M.opt?-.16:-.22,sx=M.sx||0;
-  b.position.set(lerp(hx,-sx,k),lerp(hy,-M.sight-(w.pellets||w.inf||w.flame||M.open?.016:0),k),lerp(hz,az,k)+this.rec*.052);b.rotation.set(this.rec*(k>.5?.035:.085),lerp(.035,0,k),0);
+  b.position.set(lerp(hx,-sx,k),lerp(hy,-M.sight-(w.pellets||w.inf||w.flame||M.open?.016:0),k),lerp(hz,az,k)+this.rec*.052);b.rotation.set(this.rec*(k>.5?.035:.085),lerp(.035+(M.yaw||0),0,k),0);if(M.yaw)b.position.x+=M.yaw*.16*(1-k);
   if(M.bow){this.bow(w,q,m,k,dt);return}
   R.pose('trig');R.g.position.set(0,-.052,.022);R.g.rotation.x=-.26;
   if(q.g2){const u=this.alt,R1=this.rec;b.position.set(lerp(.115,.082,k),lerp(-.125,-.118,k),lerp(-.37,-.34,k)+(u?R1*.008:R1*.06));b.rotation.set(u?R1*.015:R1*.11,.03*(1-k),lerp(-.04,0,k));b2.position.set(-b.position.x,b.position.y-.004,lerp(-.37,-.34,k)+(u?R1*.06:R1*.008));b2.rotation.set(u?R1*.11:R1*.015,-.03*(1-k),lerp(.04,0,k));L.pose('trig');L.g.position.set(0,-.052,.022);L.g.rotation.x=-.26;q.g2.position.set(0,0,0);q.g2.rotation.set(0,0,0)}
@@ -104,7 +110,7 @@ class ViewModel{
    if(M.cyc==='bolt'&&fs<1.1&&am>0){const B=P.bolt,O=B.userData.o,u=kf(fs,.3,0,.4,1.05,.78,1.05,.88,0),z=kf(fs,.4,0,.54,.085,.62,.085,.78,0);B.rotation.z=u;B.position.z=O.z+z;const g=kf(fs,.14,0,.3,1,.88,1,1.05,0),a=-.45+u;R.pose(g>.3&&g<=1&&fs>.2&&fs<.98?'grip':'trig');R.g.position.lerp(this.v.set(O.x+Math.cos(a)*.056+.01,O.y+Math.sin(a)*.056-.03,O.z+z+.03),g);R.g.rotation.x*=1-g;b.rotation.z+=kf(fs,.2,0,.4,-.16,.8,-.16,1.05,0);b.rotation.x+=kf(fs,.2,0,.5,.07,1,0);if(fs>.45&&!this.pj){this.pj=1;this.casing(...M.ej,1.5);Snd.mech('pump1')}if(fs>.72&&this.pj===1&&!this.pk){this.pk=1;Snd.mech('bolt')}}else if(M.cyc==='bolt'){P.bolt.rotation.z=0;P.bolt.position.z=P.bolt.userData.o.z}
   }else{x.rs=w.reload;const sk=this.skinOf(w.id);(M.r===metaOf(w.id).r&&RELOAD_BY[w.id]||RELOAD[M.r]||RELOAD.mag)(x,sk?skinBeat(w.id,sk,r):r);if(sk)skinReload(this,w.id,sk,r)}
   if(!rl)this.flourish(w.id);
-  if(P.bit0)this.bits(P,fs,rl?r:0,k);
+  if(P.bit0)this.bits(P,fs,rl?r:0,k);else if(P.orb0)this.sky(P,fs,rl?r:0,k,dt);
   // flash
   const on=(fs<.045&&!w.blast||fs<.06&&!!w.blast)&&!w.quiet;this.fl.visible=this.fl2.visible=on;if(on){if(!this.flr||fs<=dt){this.flr=rnd(TAU)}const z=(.09+w.kick*3.2)*(w.pellets?1.3:1);this.fl.position.set(M.mz[0],M.mz[1],M.mz[2]-.02);this.fl.rotation.set(0,0,this.flr);this.fl.scale.setScalar(z);{const c=w.id==='glacier'?0x9fe6ff:w.id==='fireflies'?0xc8ff6a:0xffffff;if(this.flc!==c){this.flc=c;cgeo.fm.color.set(c)}}this.fl2.position.set(M.mz[0],M.mz[1],M.mz[2]-z*.45);this.fl2.rotation.set(0,Math.PI/2,0);this.fl2.scale.set(z*1.1,z*.6,1)}else this.flr=0}
  bow(w,q,m,k,dt){const M=q.meta,P=q.P,b=this.b,L=this.L,R=this.R,x=this.x,am=m.ammo[w.id]||0,rl=m.reloadT>0,A=P.arrow,O=A.userData.o,fs=this.fs;this.fl.visible=this.fl2.visible=false;b.position.x+=lerp(.045,0,k);b.position.z-=.12*(1-k);/* the bow stays beside the aim point */b.position.x-=.036*k;b.rotation.y-=.07*k;b.rotation.z+=lerp(-.42,.1,k);b.position.y+=lerp(.02,0,k);this.pull=lerp(this.pull||0,rl||am<=0?0:lerp(.4,1,k),1-Math.exp(-(rl?30:10)*dt));L.pose('grip');L.g.position.set(0,-.035,.012);x.free=false;x.nock.copy(O);

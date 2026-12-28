@@ -98,7 +98,7 @@ function tick(dt,now){fT+=dt;fN++;if(fT>1){G.fps=fN/fT;fT=fN=0;if((GRAPHICS[S.se
  dt=Math.min(dt,.1);G.time+=dt;NOVA.value=G.time%600;const m=G.match;if(!m){Menu.render(dt);return}Perf.start();try{matchTick(m,dt)}finally{Perf.end(dt)}}
 function matchTick(m,dt){
  const I=Input.on,ui=!$('ui').hidden||G.typing,inp=ui?{f:0,s:0}:{f:(I.fwd?1:0)-(I.back?1:0)+Input.stick[1],s:(I.right?1:0)-(I.left?1:0)+Input.stick[0],jump:I.jump,crouch:I.crouch,fire:I.fire,aim:I.aim,reload:I.reload,inspect:I.inspect};
- const a=m.me,z=.0022*S.set.sens/100/(1+((a.w.zoom||1)-1)*(m.ads||0));if(!HUD.emo&&!ui){a.yaw=wrapA(a.yaw-Input.look[0]*z);a.pitch=clamp(a.pitch-Input.look[1]*z,-1.5,1.5)}Input.look=[0,0];if(m.camPref!==undefined&&m.phase==='play'){a.cam=+m.camPref;m.camPref=undefined}
+ const a=m.me,z=.0022*S.set.sens/100/(1+(zoomOf(a.w)-1)*(m.ads||0));if(!HUD.emo&&!ui){a.yaw=wrapA(a.yaw-Input.look[0]*z);a.pitch=clamp(a.pitch-Input.look[1]*z,-1.5,1.5)}Input.look=[0,0];if(m.camPref!==undefined&&m.phase==='play'){a.cam=+m.camPref;m.camPref=undefined}
  /* holding the quick melee button keeps swinging */if(I.melee&&!ui&&a.alive&&a.w.slot!==2&&a.meleeCd<=0&&!(WEAPONS[a.loadout[2]].dash&&a.dashCd>0&&a.dashT>0))m.quickMelee(a);
  if((!m.paused||m.net)&&!m.stop){helpers(m,inp,dt);const n=Math.max(1,Math.ceil(dt/.0168));for(let i=0;i<n&&G.match===m;i++)m.step(dt/n,inp);FX.update(dt)}if(G.match!==m)return;Net.tick(dt);m.draw(dt,inp)}
 setInterval(()=>{const d=$('daily');if(d&&UI.page==='home'){const l=dailyLeft();if(l)d.textContent='Next in '+hms(l);else if(!d.textContent.includes('ready'))UI.draw()}},1000);

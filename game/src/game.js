@@ -1,5 +1,7 @@
 // ---------- actors, physics, bullets, bots, rounds ----------
 const EYE=1.6,HW=.38,GRAV=22,JUMP=8.4,RUN=7;
+// how far aiming zooms in. With the aiming animation off the zoom is all there is to see, so it is a fifth stronger. Scopes stay as they are
+const zoomOf=w=>(w.zoom||1)*(w.zoom&&!S.set.aimAnim&&!metaOf(w.id).opt?1.2:1);
 const fwd=(yaw,p=0,out=V3())=>out.set(-Math.sin(yaw)*Math.cos(p),Math.sin(p),-Math.cos(yaw)*Math.cos(p));
 const wrapA=a=>{while(a>Math.PI)a-=TAU;while(a<-Math.PI)a+=TAU;return a};
 // every shot is a little wider than it looks, in metres
@@ -275,7 +277,7 @@ class Match{
  watchNext(n){if(this.range||!(this.watchT>.7))return;const L=this.watchList(),i=L.indexOf(this.watch);if(!L.length)return;const w=this.watch=L[i<0?0:(i+n+L.length)%L.length];this.watchT=9;this.me.yaw=w.yaw;this.me.pitch=-.14;Snd.ui()}
  draw(dt,inp){if(this.rule&&this.rule.view&&this.phase!=='over')this.rule.view(this,dt);for(const a of this.actors){if(!a.alive)continue;const g=a.g,v=a.remote&&a.np?a.np.distanceTo(a.pos)*12:Math.hypot(a.vel.x,a.vel.z);a.spd=lerp(a.spd||0,clamp(v/RUN,0,1.2),.2);a.phase+=a.spd*dt*11;g.position.copy(a.pos);g.position.y-=a.lift||0;g.rotation.y=a.yaw;const w=a.w;poseCharacter(g,{t:G.time,phase:a.phase,speed:a.spd,lean:a.ln=lerp(a.ln||0,clamp((a.vel.x*Math.cos(a.yaw)-a.vel.z*Math.sin(a.yaw))/RUN,-1,1),.15),crouch:a.crouch,gun:!a.emote,two:w.slot===0,pitch:a.pitch,swing:a.swing,dash:a.dashT>0,guard:a.parryT>0,shield:w.id==='gate',reload:a.reloadT>0?1-a.reloadT/w.reload:0,emote:a.emote,air:!a.remote&&!a.ground});a.hm.visible=!a.emote&&!(w.act&&w.act.k==='hurl'&&a.actCd<w.act.cd-.24&&a.actCd>w.act.cd-.85);this.iceView(a);g.visible=a!==this.me||a.cam>0||!!a.emote}
   const m=this.me,w=m.w,aim=inp.aim&&m.alive&&!w.melee&&!w.util&&!w.ray&&m.reloadT<=0&&!m.emote;this.ads=lerp(this.ads||0,aim?1:0,1-Math.exp(-(w.scope?13:18)*dt));this.shake*=Math.exp(-9*dt);const e=m.eye();e.y-=m.lift||0;let yaw=m.yaw,p=clamp(m.pitch+m.kick,-1.55,1.55);
-  let fov=S.set.fov/(1+(w.zoom?w.zoom-1:0)*this.ads);if(m.slide>0)fov+=4;if(m.dashT>0)fov+=13;cam.fov=S.set.aimAnim?lerp(cam.fov,fov,.35):fov;cam.updateProjectionMatrix();
+  let fov=S.set.fov/(1+(zoomOf(w)-1)*this.ads);if(m.slide>0)fov+=4;if(m.dashT>0)fov+=13;cam.fov=S.set.aimAnim?lerp(cam.fov,fov,.35):fov;cam.updateProjectionMatrix();
   if(!m.alive){const k=this.watching(dt)||m;if(k!==m){if(this.wy!==yaw||this.wp!==m.pitch)this.wi=0;this.wi=(this.wi||0)+dt;if(this.wi>1.2){const c=1-Math.exp(-3*dt);m.yaw=yaw=wrapA(yaw+wrapA(k.yaw+(k.emote?Math.PI:0)-yaw)*c);m.pitch=p=lerp(m.pitch,-.14,c)}this.wy=m.yaw;this.wp=m.pitch}const q=k.eye(),d=fwd(yaw,p);const t=Math.min(3.4,this.ray(q,d.clone().negate(),3.6).t-.2);cam.position.copy(q).addScaledVector(d,-t)}
   else if(m.cam||m.emote){const d=fwd(yaw,p),r=V3(Math.cos(yaw),0,-Math.sin(yaw)),b=m.emote?3.6:lerp(2.7,1.5,this.ads),s=m.emote?0:m.cam===1?-.75:.75;e.y+=.15;const v=r.multiplyScalar(s).addScaledVector(d,-b),l=v.length();v.divideScalar(l);cam.position.copy(e).addScaledVector(v,Math.max(.3,Math.min(l,this.ray(e,v,l+.25).t-.25)));if(m.emote){cam.position.copy(e).addScaledVector(d,Math.min(3.2,this.ray(e,d,3.4).t-.2));yaw+=Math.PI;p=-p}}
   else cam.position.copy(e);
