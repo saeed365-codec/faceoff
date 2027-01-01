@@ -126,7 +126,7 @@ def page(L,mb,preview):
 <script>{JS}{PRE if preview else ''}</script></body></html>'''
 def build(out,preview):
     if out.exists(): shutil.rmtree(out)
-    shutil.copytree(R/'img',out/'img'); shutil.copytree(R/'fonts',out/'fonts'); shutil.copy(R.parent/'faceoff/Faceoff.html',out/'Faceoff.html')
+    shutil.copytree(R/'img',out/'img'); shutil.copytree(R/'fonts',out/'fonts'); shutil.copytree(R/'app',out/'app'); shutil.copy(R.parent/'faceoff/Faceoff.html',out/'Faceoff.html')
     if VIDEO: shutil.copy(R/'trailer.mp4',out/'trailer.mp4')
     mb='%.1f'%((out/'Faceoff.html').stat().st_size/1e6); (out/'site.css').write_text(CSS,encoding='utf-8')
     for L in(EN,AR): (out/L['file']).write_text(page(L,mb,preview),encoding='utf-8')

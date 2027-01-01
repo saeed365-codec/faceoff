@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Faceoff</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#e33d2e">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Faceoff"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+html,body{margin:0;min-height:100%;background:#e33d2e;color:#fff;font:17px/1.5 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+main{max-width:520px;margin:auto;padding:max(28px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));box-sizing:border-box}
+img{width:84px;height:84px;border-radius:19px;display:block}h1{font-size:34px;line-height:1.1;margin:16px 0 6px}ol{margin:0;padding-inline-start:24px}li{margin:6px 0}
+section{background:#fff6e2;color:#1c1633;border-radius:16px;padding:16px 18px;margin:16px 0}h2{font-size:18px;margin:0 0 6px}p{margin:6px 0}
+button{font-family:inherit;font-weight:700;font-size:20px;line-height:1;min-height:54px;width:100%;border:0;border-radius:14px;background:#ffc928;color:#1c1633;cursor:pointer}button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;background:#e33d2e;font-size:20px}[hidden]{display:none!important}
+</style></head><body>
+<main id="how" hidden><img src="icon-180.png" alt=""><h1>Faceoff</h1><p>Trial app for iPhone and iPad</p>
+<section><h2>Put it on your Home Screen</h2><ol><li>Open this page in <b>Safari</b>.</li><li>Press <b>Share</b> (the square with the arrow).</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open <b>Faceoff</b> from the Home Screen once while you are online. After that it works without internet.</li></ol></section>
+<section dir="rtl" lang="ar"><h2>حطها على الشاشة الرئيسية</h2><ol><li>افتح الصفحة دي في <b>Safari</b>.</li><li>دوس زرار المشاركة <b>Share</b> (المربع اللي فيه سهم).</li><li>اختار <b>Add to Home Screen</b> وبعدين <b>Add</b>.</li><li>افتح <b>Faceoff</b> من الشاشة الرئيسية أول مرة والنت شغال. بعد كده تشتغل من غير نت.</li></ol></section>
+<button id="go">Play here</button></main>
+<div id="load" role="status" hidden>Loading Faceoff...</div>
+<script>
+// the game itself lives in one file next door. This page keeps it for offline play and opens it full screen.
+// Nothing here may stay as a global name: the game that is written into this page has names of its own
+(function(){var GAME='../Faceoff.html',$=function(i){return document.getElementById(i)},app=navigator.standalone===true||(window.matchMedia&&(matchMedia('(display-mode:standalone)').matches||matchMedia('(display-mode:fullscreen)').matches));
+var ready='serviceWorker'in navigator?navigator.serviceWorker.register('sw.js').then(function(){return navigator.serviceWorker.ready}).catch(function(){}):Promise.resolve();
+function play(){$('how').hidden=true;$('load').hidden=false;
+ // the first time the helper needs a moment, so that the game is kept for later
+ Promise.race([ready,new Promise(function(r){setTimeout(r,4000)})]).then(function(){return fetch(GAME)}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(h){
+  var head=[].map.call(document.querySelectorAll('head link,head meta[name^="apple"],head meta[name^="mobile"],head meta[name="theme-color"]'),function(e){return e.outerHTML}).join('');
+  if(h.indexOf('<title>')<0)throw 0;h=h.replace('<title>',function(){return head+'<title>'}).replace('location.replace(SITE+"Faceoff.html?"+this.v)','location.reload()');
+  document.open();document.write(h);document.close()}).catch(function(){$('load').innerHTML='<div><p>The game did not load. Check the internet and try again.</p><button id="re">Try again</button></div>';$('re').onclick=function(){location.reload()}})}
+if(app)play();else{$('how').hidden=false;$('go').onclick=play}})();
+</script></body></html>
