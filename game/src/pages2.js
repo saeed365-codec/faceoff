@@ -7,7 +7,8 @@ const crossOf=()=>{const q={...CROSS,...(S.cross||{})};if(!CROSS_ST[q.st])q.st='
 function crossPaint(e){if(!e)return;const q=crossOf(),s=e.style;e.className='st-'+q.st+(q.dot||q.st==='dot'?'':' nodot')+(q.out?'':' noout');s.setProperty('--cc',q.c);s.setProperty('--cl',q.len+'px');s.setProperty('--ct',q.th+'px');s.opacity=q.op/100;e._gap=q.gap;e._mv=q.mv;if(!q.mv)s.setProperty('--g',q.gap+1+'px')}
 crossPaint($('cross'));
 // ----- what is new -----
-const NEWS={v:'2.1.6',name:'Fixes & odds',L:[
+const NEWS={v:'2.1.7',name:'Fixes & odds',L:[
+ ['New in 2.1.7',['Plastic weapons are less see-through in a match','Black Glass is see-through now, and still black']],
  ['New in 2.1.6',['The buttons on the home page keep their colour under the mouse','Charm pictures show up the first time, not only the second','No more glowing squares in front of you while you shoot','Glass and Plastic weapons shine softly instead of flashing, and you can see them well in the menus']],
  ['New maps',['<b>Frost Summit</b>: snow, log cabins and an observatory','<b>Clockwork Tower</b>: you fight on the face of a giant clock','<b>Lantern Souk</b>: a night market full of stalls, carpets and lanterns','<b>Vine Temple</b>: a stepped temple in the jungle','<b>Rust Yard</b>: piles of old cars around a crusher']],
  ['New game modes',['<b>Special Delivery</b>: stand under the drone to move your parcel','<b>Captains</b>: knock out the captain and the round is yours','<b>Supply Drop</b>: crates with heavy weapons come down on parachutes','<b>Trophy Heist</b>: take their trophy and bring it home','<b>Color Pads</b>: paint three pads in your color']],

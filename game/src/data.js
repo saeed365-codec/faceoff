@@ -1,5 +1,5 @@
 // ---------- Faceoff: all game data (every weapon, name and number here is original) ----------
-const VERSION='2.1.6';
+const VERSION='2.1.7';
 // the website: the game asks it for the newest version, and sends the player there to update
 const SITE='https://saeed365-codec.github.io/faceoff/',REPO='https://raw.githubusercontent.com/saeed365-codec/faceoff/main/';
 // bug reports and ideas: the player's own mail program opens with the text, the player sends it
@@ -194,10 +194,10 @@ const WRAPS={
  gold:{name:'Gold',nova:4,kills:500,c:['#e0a020','#fff3c0']},diamond:{name:'Diamond',nova:5,kills:1000,c:['#9fe0ff','#ffffff']},darkmatter:{name:'Dark Matter',nova:6,kills:2500,c:['#050507','#19e0b0']},
  oldmoney:{name:'Old Money',nova:12,bundle:'money',c:['#1d5c40','#ffd76a']},swirl:{name:'Lollipop Lane',nova:11,bundle:'candy',c:['#ff7fb5','#fff3e4']},scraps:{name:'Odds and Ends',nova:10,bundle:'diy',c:['#b98a58','#3f8fd0']},rainbow:{name:'Rainbow',nova:9,wheel:10,c:['#ff4f79','#4cc3ff']},thought:{name:'Train of Thought',nova:8,bundle:'claude',c:['#7a3220','#ffe3b8']},midnight:{name:'Midnight Show',nova:7,bundle:'newyear',c:['#0a0f2e','#ffd34d']},
  quest:{name:'Second Quest',nova:14,bundle:'pixel2',c:['#120c3a','#62ff9a']},pixels:{name:'Big Pixels',bundle:'pixel',c:['#2b1f6b','#37e6a2']},giggle:{name:'Giggles',bundle:'troll',c:['#ffd23f','#2a1c3a']},
- beggar:{name:'Beggar',r:'common',src:'code',c:['#8a7256','#5d7a94']},redgreen:{name:'Red and Green',r:'common',src:'ranked',c:['#d8342c','#1f9a4d']},blackglass:{name:'Black Glass',r:'legend',src:'laurel',p:['#131826','#1a2133','#1f2739','#8fd8ff'],shine:1,glass:1},toprank:{name:'Top Rank',r:'mythic',src:'ranked',nova:13,c:['#1a0b3d','#ffd34d']},
+ beggar:{name:'Beggar',r:'common',src:'code',c:['#8a7256','#5d7a94']},redgreen:{name:'Red and Green',r:'common',src:'ranked',c:['#d8342c','#1f9a4d']},blackglass:{name:'Black Glass',r:'legend',src:'laurel',p:['#131826','#1a2133','#1f2739','#8fd8ff'],shine:1,glass:1,clear:.3,dark:1},toprank:{name:'Top Rank',r:'mythic',src:'ranked',nova:13,c:['#1a0b3d','#ffd34d']},
  f_master:{name:'Mastered',p:['#15171d','#2a2d36','#e8b23a','#ffe9a6'],shine:1,mastery:5},
  // you can see through them. clear: how much of the weapon is left to see
- glass:{name:'Glass',r:'epic',src:'shop',cost:15,clear:.06,p:['#e9fbff','#cfeefb','#dff6ff','#ffffff'],shine:1},plastic:{name:'Plastic',r:'rare',src:'shop',cost:10,clear:.5,p:['#ffb45e','#7fd4ff','#ff8fb0','#fff6c9']}
+ glass:{name:'Glass',r:'epic',src:'shop',cost:15,clear:.06,p:['#e9fbff','#cfeefb','#dff6ff','#ffffff'],shine:1},plastic:{name:'Plastic',r:'rare',src:'shop',cost:10,clear:.6,p:['#ffb45e','#7fd4ff','#ff8fb0','#fff6c9']}
 };
 const CHARMS={
  none:{name:'No charm'},
