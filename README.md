@@ -25,10 +25,10 @@ The game looks here for new versions when you are online. Open Updates in the ga
 ## What is in it
 
 - **49 weapons**: rifles, shotguns, a bazooka, a flame thrower, a bow that lets you jump again, a katana that sends bullets back, and a rifle that freezes people so you can break the ice.
-- **21 arenas**: a skating rink, a candy street, a haunted manor, a beach, a space dock, a sunken ship.
-- **24 modes**: 1v1 to 5v5, Free for All, Golden Hat, Hot Floor, Moon Bounce, Bobble Heads and more.
-- **254 weapon skins, 16 characters and 35 emotes**, plus wraps, charms and finishers. You win the keys and tickets for them by playing.
-- **Online rooms** with a short ID, for friends who have the same version.
+- **26 arenas**: a skating rink, a candy street, a haunted manor, a jungle temple, the face of a giant clock, a sunken ship.
+- **29 modes**: 1v1 to 5v5, Free for All, Golden Hat, Hot Floor, Trophy Heist, Supply Drop and more.
+- **309 weapon skins, 16 characters and 36 emotes**, plus wraps, charms and finishers. You win the keys and tickets for them by playing.
+- **Online rooms** with a short ID, for friends who have the same version. A friend next to you can also join without the internet, over a hotspot.
 - **Old machines too**: Windows 8, Android 8 and newer. Strong graphics cards can use the High, Ultra and RTX style settings.
 
 | | |
@@ -55,8 +55,8 @@ Faceoff لعبة شوتر من منظور الشخص الأول تشتغل عل�
 ### ماذا فيها
 
 - **49 سلاحًا**، منها بازوكا وقاذف لهب وكاتانا ترد الرصاص وبندقية تجمّد الخصم حتى تكسر عنه الثلج.
-- **21 ساحة** و**24 طورًا** من 1v1 إلى 5v5 وFree for All وGolden Hat وHot Floor.
-- **254 سكنًا للأسلحة و16 شخصية و35 رقصة**، تكسب مفاتيحها وتذاكرها باللعب.
+- **26 ساحة** و**29 طورًا** من 1v1 إلى 5v5 وFree for All وGolden Hat وHot Floor.
+- **309 سكنات للأسلحة و16 شخصية و36 رقصة**، تكسب مفاتيحها وتذاكرها باللعب.
 - **غرف أونلاين** برقم قصير مع أصحابك.
 - تشتغل على الأجهزة القديمة أيضًا: ويندوز 8 وأندرويد 8 وأحدث.
 
