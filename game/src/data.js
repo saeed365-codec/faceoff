@@ -1,5 +1,5 @@
 // ---------- Faceoff: all game data (every weapon, name and number here is original) ----------
-const VERSION='2.1.7';
+const VERSION='2.1.8';
 // the website: the game asks it for the newest version, and sends the player there to update
 const SITE='https://saeed365-codec.github.io/faceoff/',REPO='https://raw.githubusercontent.com/saeed365-codec/faceoff/main/';
 // bug reports and ideas: the player's own mail program opens with the text, the player sends it
@@ -101,12 +101,13 @@ const TASKS=[{k:'modes',n:5,t:'Play 5 different game modes',p:3},{k:'ko',n:15,t:
  // extra tasks: every day, outside the bonus. The last one takes turns
  {k:'ko',n:50,t:'Extra: get 50 eliminations',p:5,x:1},{k:'win',n:10,t:'Extra: win 10 matches',p:7,tk:1,x:1},{k:'time',n:30,t:'Extra: play for 30 minutes',p:3,x:1},
  {k:'head',n:12,t:'Extra of the day: get 12 headshot eliminations',p:5,x:1},{k:'side',n:12,t:'Extra of the day: get 12 eliminations with a secondary',p:5,x:1},{k:'melee',n:10,t:'Extra of the day: get 10 melee eliminations',p:5,x:1},{k:'util',n:8,t:'Extra of the day: get 8 eliminations with a utility',p:6,x:1},{k:'dmg',n:6000,t:'Extra of the day: deal 6000 damage',p:5,x:1},{k:'multi',n:3,t:'Extra of the day: get 3 double eliminations',p:6,x:1},{k:'modes',n:8,t:'Extra of the day: play 8 different game modes',p:6,x:1}];
-// at most one rare task a day, the rarest first; a wrap you own does not come again
-function rareTask(x=Math.random()*100){let a=0;for(const i of[11,10,9]){const w=TASKS[i].wrap;a+=WRAPS[w].task;if(x<a)return S.own.wrap.includes(w)?[]:[i]}return[]}
+// at most one rare task a day, the rarest first. Its wrap is for one random weapon, so it can come again until all weapons have it
+function rareTask(x=Math.random()*100){let a=0;for(const i of[11,10,9]){const w=TASKS[i].wrap;a+=WRAPS[w].task;if(x<a)return freeList('wrap',w).length?[i]:[]}return[]}
 const dayNo=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5)};
 const seeded=n=>{let x=(n*2654435761>>>0)||1;return()=>{x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;return x/4294967296}};
 const pickN=(L,n,r)=>{L=L.slice();const o=[];while(o.length<n&&L.length)o.push(L.splice(Math.floor(r()*L.length),1)[0]);return o};
-const taskPay=t=>t.wrap?WRAPS[t.wrap].name+' wrap':`${t.p} keys`+(t.tk?' and 1 ticket':'');
+const RAREKEYS=50;
+const taskPay=t=>t.wrap?(w=>w==='keys'?RAREKEYS+' keys':`${WRAPS[t.wrap].name} wrap for ${w?WEAPONS[w].name:'a random weapon'}`)(t.got&&S.tasks.wr):`${t.p} keys`+(t.tk?' and 1 ticket':'');
 function todayTasks(){const d=dayNo();const X=[12,13,14,15+d%7];if(S.tasks.d!==d||!S.tasks.ids){const r=seeded(d+11);S.tasks={r:4,d,v:{},m:[],got:[],bonus:0,tk:r()<.3?1:0,ids:[0,1,2,...pickN([3,4,5,6,7,8],2,r),...rareTask(),...X]};save()}else if(S.tasks.r!==4){/* the day of the update keeps what was done */S.tasks.ids=[...S.tasks.ids,...X];S.tasks.r=4;save()}return S.tasks.ids.map(i=>({i,...TASKS[i],tk:TASKS[i].tk||TASKS[i].tix&&S.tasks.tk?1:0,v:Math.min(TASKS[i].n,Math.floor(S.tasks.v[TASKS[i].k]||0)),got:S.tasks.got.includes(i)}))}
 // ----- six things sold directly, new ones every day -----
 const PRICE={wrap:[6,10,18,30],charm:[5,8,14,24],finisher:[8,14,24,40],skin:[15,25,45,80]};
@@ -130,7 +131,7 @@ const RANK_GIFT=[[-1,'charm','starter'],[9,'emote','final'],[10,'wrap','toprank'
 const LAUREL={box:[['charm',10],['wrap',30],['finisher',50],['laurel',150]],all:[['charm','king',300],['wrap','blackglass',500],['finisher','theend',750],['emote','no1',1000]],skin:[['my_comet',1500],['my_flutter',2000],['my_longcast',2500],['my_kestrel',3000]]};
 // ----- free codes. The secret ones are only here as a fingerprint -----
 const secret=s=>{let a=0x9e3779b9,b=0x41c6ce57;for(let k=0;k<400;k++)for(let i=0;i<s.length;i++){const c=s.charCodeAt(i)+k;a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677);a^=b>>>13;b^=a>>>11}return'x'+(a>>>0).toString(36)+(b>>>0).toString(36)};
-const CODES={freekey:{keys:3,show:1},faceoffrelease:{tix:1,show:1},beggarfreewrap:{wrap:'beggar',one:1,show:1},pleasedisableaimhelper:{charm:'nope',show:1},onemoregame:{emote:'winone',show:1},x4fy0xq18y84cs:{skin:'bytes'},xwv647at6dm4f:{skin:'bugnet'},x1gkx9co3mk4zt:{finisher:'needfly'},x1od6dyq1ahoq1b:{charm:'dev'},x194831kyk04u1:{keys:5},x39jm841phx040:{keys:1},xfx3zobvev8n2:{keys:10},xak2w4k1zvgd2:{keys:2}};
+const CODES={freekey:{keys:3,show:1},faceoffrelease:{tix:1,show:1},beggarfreewrap:{wrap:'beggar',one:1,show:1},pleasedisableaimhelper:{charm:'nope',show:1},onemoregame:{emote:'winone',show:1},x4fy0xq18y84cs:{skin:'bytes'},xwv647at6dm4f:{skin:'bugnet'},x1gkx9co3mk4zt:{finisher:'needfly'},x1od6dyq1ahoq1b:{charm:'dev'},x194831kyk04u1:{keys:5},x39jm841phx040:{keys:1},xfx3zobvev8n2:{keys:10},xak2w4k1zvgd2:{keys:2},xjwcjwi1if6zxn:{keys:2},x1d2gn7w1cgu8ob:{keys:3},x1t5w1hp1nku4j0:{keys:1},x1wyuhlo1m621cx:{keys:3},xocef2j1bn56s0:{keys:5}};
 const DISCORD='';
 const RARITY={common:{name:'Common',w:55,c:'#7f8ea3',refund:.2},rare:{name:'Rare',w:28,c:'#2e6bff',refund:.3},epic:{name:'Epic',w:13,c:'#c23bd6',refund:.5},legend:{name:'Legendary',w:4,c:'#ffb300',refund:1},mythic:{name:'Mythic',w:0,c:'#ff2f5e',refund:1}};
 // every cosmetic has a rarity, also the ones that never come from a box

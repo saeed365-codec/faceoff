@@ -1,7 +1,7 @@
 // ---------- the pages of the second big update: ranked, codes, rewards, updates, cosmetics, and the mail to the makers ----------
 // where a thing comes from. Every cosmetic has an answer, owned or not
 function whence(k,id){const x=(BAG[k]||[])[1]&&BAG[k][1][id];if(!x||id==='none')return'';const num=n=>n.toLocaleString('en');
- if(x.bundle)return BUNDLES[x.bundle].name;if(x.kills)return`${num(x.kills)} eliminations or uses with one weapon`;if(x.mastery)return`Mastery ${x.mastery} of a weapon`;if(x.task)return`Rare daily task, ${x.task}% of days`;if(x.wheel||x.src==='wheel')return`Prize wheel, ${(WHEEL.find(w=>w.give&&w.give[1]===id)||{w:x.wheel}).w}%`;if(x.fest)return'Festive crate';
+ if(x.bundle)return BUNDLES[x.bundle].name;if(x.kills)return`${num(x.kills)} eliminations or uses with one weapon`;if(x.mastery)return`Mastery ${x.mastery} of a weapon`;if(x.task)return`Rare daily task, ${x.task}% of days, for one random weapon`;if(x.wheel||x.src==='wheel')return`Prize wheel, ${(WHEEL.find(w=>w.give&&w.give[1]===id)||{w:x.wheel}).w}%`;if(x.fest)return'Festive crate';
  const rw=REWARDS.find(r=>r[1][k]===id),gf=RANK_GIFT.find(r=>r[1]===k&&r[2]===id),sp=WHEEL.find(w=>w.give&&w.give[0]===k&&w.give[1]===id);if(rw)return`Free ranked rewards, ${rw[0]} points`;if(gf)return gf[0]<0?'First ranked match':`Ranked: reach ${RANKS[gf[0]][0]}`;const la=LAUREL.all.find(a=>a[0]===k&&a[1]===id),ls=k==='skin'&&LAUREL.skin.find(a=>a[0]===id);if(la||ls)return`Laurel shop, ${num(la?la[2]:ls[1])} laurels`;
  for(const c in CODES)if(CODES[c][k]===id)return CODES[c].show?`Code ${c}`:'A secret code';if(sp)return`Prize wheel, ${sp.w}%`;if(x.tix)return`Shop, ${x.tix} tickets`;if(x.cost)return`Shop, ${x.cost} keys`;
  if(k==='char')return'Yours from the start';if(k==='emote')return'Yours from the start';if(k==='skin')return x.cr===4?'Laurel skin crate, 150 laurels':x.r?`Skin crate ${x.cr||1}`:'Shop';return{wrap:'Wrap box',charm:'Charm box',finisher:'Finisher box'}[k]||'Shop'}
@@ -38,7 +38,7 @@ const Upd={v:'',text:'',state:'idle',
  self(){return location.protocol==='file:'&&!!window.indexedDB},site(){return(location.origin+location.pathname).indexOf(SITE)===0},
  base(f){return new Promise((ok,no)=>{const r=indexedDB.open('faceoff-update',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onerror=()=>no(r.error);r.onsuccess=()=>{const d=r.result,t=d.transaction('f','readwrite');f(t.objectStore('f'));t.oncomplete=()=>{d.close();ok()};t.onerror=t.onabort=()=>{d.close();no(t.error)}}})},
  // Chrome and Edge on a computer can write to a file that the player picks. The pick is remembered for the next update
- disk(){return this.self()&&typeof window.showOpenFilePicker==='function'},file(){try{return decodeURIComponent(location.pathname.split('/').pop())}catch(e){return'Faceoff.html'}},
+ disk(){/* the Windows app keeps the new version itself */return this.self()&&!window.FO_APP&&typeof window.showOpenFilePicker==='function'},file(){try{return decodeURIComponent(location.pathname.split('/').pop())}catch(e){return'Faceoff.html'}},
  shelf(f){return new Promise((ok,no)=>{const r=indexedDB.open('faceoff-file',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onerror=()=>no(r.error);r.onsuccess=()=>{const d=r.result;try{const q=f(d.transaction('f','readwrite').objectStore('f'));q.onsuccess=()=>{d.close();ok(q.result)};q.onerror=()=>{d.close();no(q.error)}}catch(e){d.close();no(e)}}})},
  may(h){return h.requestPermission({mode:'readwrite'}).then(x=>x==='granted')},
  // only this very game file is ever written to: same name, a Faceoff page, and the same kind of copy
@@ -73,7 +73,7 @@ Perf.init();
 
 // ----- free codes -----
 const freeCode=v=>{const c=String(v).trim().toLowerCase().replace(/^#/,'').replace(/\s+/g,'');const own=k=>Object.prototype.hasOwnProperty.call(CODES,k);if(own(c)&&CODES[c].show)return c;const h=c&&c.length<40?secret(c):'';return h&&own(h)?h:''};
-function useCode(c){const x=CODES[c];if(S.codes.includes(c))return'You already used this code.';S.codes.push(c);const got=[];if(x.keys){S.keys+=x.keys;got.push(`${x.keys} keys`)}if(x.tix){S.tickets+=x.tix;got.push(`${x.tix} ticket${x.tix>1?'s':''}`)}
+function useCode(c){const x=CODES[c];if(S.codes.includes(c))return'You already used this code.';S.codes.push(c);const got=[];if(x.keys){S.keys+=x.keys;got.push(`${x.keys} key${x.keys>1?'s':''}`)}if(x.tix){S.tickets+=x.tix;got.push(`${x.tix} ticket${x.tix>1?'s':''}`)}
  for(const k of['skin','wrap','charm','finisher','emote'])if(x[k]){const it=BAG[k][1][x[k]],w=x.one?freeWeapon(k,x[k]):null;if(k==='emote')give(k,x[k]);else if(x.one?w:!S.own[k].includes(x[k])&&!packed(k,x[k]))S.bag.push(k+':'+x[k]+(w?'@'+w:''));got.push(`the ${it.name} ${kindName[k].toLowerCase()}${k==='emote'?'':', in your Backpack'}`)}
  save();Snd.prize(3);toast('You got '+got.join(' and ')+'.');return''}
 
