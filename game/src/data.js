@@ -196,6 +196,7 @@ const WRAPS={
  oldmoney:{name:'Old Money',nova:12,bundle:'money',c:['#1d5c40','#ffd76a']},swirl:{name:'Lollipop Lane',nova:11,bundle:'candy',c:['#ff7fb5','#fff3e4']},scraps:{name:'Odds and Ends',nova:10,bundle:'diy',c:['#b98a58','#3f8fd0']},rainbow:{name:'Rainbow',nova:9,wheel:10,c:['#ff4f79','#4cc3ff']},thought:{name:'Train of Thought',nova:8,bundle:'claude',c:['#7a3220','#ffe3b8']},midnight:{name:'Midnight Show',nova:7,bundle:'newyear',c:['#0a0f2e','#ffd34d']},
  quest:{name:'Second Quest',nova:14,bundle:'pixel2',c:['#120c3a','#62ff9a']},pixels:{name:'Big Pixels',bundle:'pixel',c:['#2b1f6b','#37e6a2']},giggle:{name:'Giggles',bundle:'troll',c:['#ffd23f','#2a1c3a']},
  beggar:{name:'Beggar',r:'common',src:'code',c:['#8a7256','#5d7a94']},redgreen:{name:'Red and Green',r:'common',src:'ranked',c:['#d8342c','#1f9a4d']},blackglass:{name:'Black Glass',r:'legend',src:'laurel',p:['#131826','#1a2133','#1f2739','#8fd8ff'],shine:1,glass:1,clear:.3,dark:1},toprank:{name:'Top Rank',r:'mythic',src:'ranked',nova:13,c:['#1a0b3d','#ffd34d']},
+ /* a thank-you: every donation gives it for one random weapon */bubbles:{name:'Bubbles',r:'epic',src:'donate',nova:15,c:['#1f9fd0','#ffb4ee']},
  f_master:{name:'Mastered',p:['#15171d','#2a2d36','#e8b23a','#ffe9a6'],shine:1,mastery:5},
  // you can see through them. clear: how much of the weapon is left to see
  glass:{name:'Glass',r:'epic',src:'shop',cost:50,clear:.11,p:['#e9fbff','#cfeefb','#dff6ff','#ffffff'],shine:1},plastic:{name:'Plastic',r:'rare',src:'shop',cost:25,clear:.6,p:['#ffb45e','#7fd4ff','#ff8fb0','#fff6c9']}

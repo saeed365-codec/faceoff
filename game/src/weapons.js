@@ -127,6 +127,12 @@ vec4 nova(vec2 u){float t=nt;vec2 q=vec2(nf(u*2.+t*.07),nf(u*2.-t*.05+5.));float
 #elif NOVA==13
  vec2 g=u*vec2(1.6,2.2);g.y+=t*.12;float row=floor(g.y);vec2 p=vec2(fract(g.x)-.5,fract(g.y));float ch=abs(p.y-.62+abs(p.x)*.9),v=smoothstep(.16,.13,ch)*smoothstep(.5,.44,abs(p.x)),ed=smoothstep(.02,.0,abs(ch-.145));float h=nh(vec2(row,3.)),pulse=pow(.5+.5*sin(t*2.2-g.y*1.1),4.);
  vec3 bg=mix(vec3(.03,.012,.09),vec3(.13,.03,.3),f)+vec3(.35,.12,.7)*pow(q.x,5.)*2.;vec3 au=mix(vec3(.95,.55,.08),vec3(1.,.9,.45),clamp(p.y*1.2+.2*sin(u.x*40.),0.,1.));vec3 c=mix(bg,au*(.55+pulse*.8),v);c+=vec3(1.,.93,.7)*ed*.5;float ry=pow(max(0.,sin(atan(p.y-.62,p.x)*8.+t)),18.);c+=vec3(.5,.35,1.)*ry*(1.-v)*.18+ns(u,10.)*vec3(1.,.9,.6);return vec4(c,.12+v*pulse*.65+ed*.3);
+#elif NOVA==15
+ vec3 c=mix(vec3(.015,.2,.5),vec3(.32,.09,.46),smoothstep(.25,.75,f))+vec3(.0,.2,.24)*q.y*q.y;float gl=0.;
+ for(int l=0;l<3;l++){float L=float(l);vec2 g=u*(1.25+L*.95)+vec2(L*3.7,-t*(.17+L*.06));vec2 i=floor(g);float h=nh(i+L*5.+1.),on=step(.2,h),R=.17+.17*nh(i+3.7);vec2 o=fract(g)-.5-(vec2(h,nh(i+8.3))-.5)*(.9-R*2.)*.6;o.x+=.03*sin(t*1.4+h*20.);o*=1.+.05*vec2(sin(t*2.6+h*9.),cos(t*2.6+h*9.));
+ float d=length(o),m=smoothstep(R,R-.02,d)*on,e=(d-R*.92)/R*9.,rim=exp(-e*e)*on;vec3 F=.5+.5*cos(6.283*(d/R*.7+.5*sin(atan(o.y,o.x)+h*6.+t*.5)*.5+h+vec3(0.,.33,.67)));vec2 k=(o-vec2(-.34,.38)*R)/R*5.5,k2=(o-vec2(.42,-.45)*R)/R*9.;
+ c=mix(c,c*1.3+F*.11,m*.6)+mix(vec3(.75,.95,1.),F,.6)*rim*(.8-L*.17)+vec3(1.)*(exp(-dot(k,k))*.95+exp(-dot(k2,k2))*.5)*m;gl+=rim*.5+exp(-dot(k,k))*m;}
+ return vec4(c,.1+min(gl,1.)*.35);
 #elif NOVA==14
  vec2 g=u*1.75;float row=floor(g.y),dr=mod(row,2.)<.5?1.:-1.,st=floor(t*5.);g.x+=dr*st/14.;vec2 i=floor(g);q=floor(fract(g)*14.)-6.5;float h=nh(i+3.1),hop=mod(st+i.x,2.);q.y-=hop;float ax=abs(q.x),on=0.,ey=0.;
  if(h<.28){on=step(length(vec2(ax-2.,q.y-1.2)),2.35)+step(ax+abs(q.y+.8)*(q.y<-.8?1.:9.)*.9,3.6)*step(q.y,1.);}
