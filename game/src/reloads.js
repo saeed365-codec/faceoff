@@ -9,11 +9,11 @@ const RELOAD_BY={
  // calm swap, look at the side, long pull on the charging handle
  kestrel:RELOAD.mag,
  // the new magazine knocks the old one out sideways, then a palm chop on the locked handle
- rattler(x,r){const{P,b,m}=x,M=P.mag.userData.o,B=P.bolt.userData.o;go(b,r,[[0],[.1,-.03,.03,0,.22,.05,-.6],[.52,-.03,.03,0,.25,.1,-.5],[.66,.01,.01,0,.08,-.3,.35],[.79,.01,-.012,0,.02,-.3,.3],[1]]);x.L.pose(x.lp);if(r<.1)path(x,r,[[0,...m.lh],[.1,-.02,-.12,-.05]]);
+ rattler(x,r){const{P,b,m}=x,M=P.mag.userData.o,B=P.bolt?P.bolt.userData.o:V3(M.x+.03,M.y+.1,M.z+.06);go(b,r,[[0],[.1,-.03,.03,0,.22,.05,-.6],[.52,-.03,.03,0,.25,.1,-.5],[.66,.01,.01,0,.08,-.3,.35],[.79,.01,-.012,0,.02,-.3,.3],[1]]);x.L.pose(x.lp);if(r<.1)path(x,r,[[0,...m.lh],[.1,-.02,-.12,-.05]]);
   else if(r<.3){const k=Math.max(0,r-.19)*9;carry(x,-.5*k,-.35*k*k,-.1*k,0,2.6*k,1);path(x,r,[[.1,-.02,-.2,.0],[.19,.05,-.12,-.1],[.3,-.16,-.3,.05]]);x.L.pose('grip');P.mag.visible=k<1}
   else if(r<.54){const k=kf(r,.3,1,.46,.22,.5,.05,.54,0);carry(x,-.26*k,-.42*k,.1*k,.5*k,0)}
   else{carry(x,0,0,0,0,0,1);path(x,r,[[.54,M.x,M.y-.115,M.z],[.7,B.x-.02,B.y+.12,B.z+.03],[.735,B.x-.02,B.y+.125,B.z+.03],[.78,B.x-.01,B.y-.05,B.z-.01],[.86,B.x-.02,B.y-.06,B.z],[1,...m.lh]]);x.L.pose(r<.9?'grip':x.lp)}
-  P.bolt.position.z=B.z+kf(r,0,x.empty?.06:0,.05,.06,.765,.06,.785,0);P.bolt.position.y=B.y+kf(r,0,0,.05,.012,.765,.012,.785,0);done(x);x.cue(r,.2,'out',.53,'in',.77,'bolt')},
+  if(P.bolt){P.bolt.position.z=B.z+kf(r,0,x.empty?.06:0,.05,.06,.765,.06,.785,0);P.bolt.position.y=B.y+kf(r,0,0,.05,.012,.765,.012,.785,0)}done(x);x.cue(r,.2,'out',.53,'in',.77,'bolt')},
  // barrel to the sky, magazine drops by itself, new one is slapped home twice
  triplet(x,r){const{P,b,m}=x,M=P.mag.userData.o;go(b,r,[[0],[.13,-.06,-.06,-.1,.95,.2,.15],[.62,-.06,-.06,-.1,.9,.2,.2],[.78,0,.02,-.02,.1,0,.2],[.9,0,.02,0,.06,0,.15],[1]]);x.L.pose(x.lp);
   if(r<.36){const k=Math.max(0,r-.12)**2*22;carry(x,0,-k*.35,k*.6,.7*k,0,1);P.mag.visible=k<.9;path(x,r,[[0,...m.lh],[.14,-.04,-.16,.05],[.35,-.12,-.36,.32]])}

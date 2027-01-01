@@ -7,7 +7,8 @@ const crossOf=()=>{const q={...CROSS,...(S.cross||{})};if(!CROSS_ST[q.st])q.st='
 function crossPaint(e){if(!e)return;const q=crossOf(),s=e.style;e.className='st-'+q.st+(q.dot||q.st==='dot'?'':' nodot')+(q.out?'':' noout');s.setProperty('--cc',q.c);s.setProperty('--cl',q.len+'px');s.setProperty('--ct',q.th+'px');s.opacity=q.op/100;e._gap=q.gap;e._mv=q.mv;if(!q.mv)s.setProperty('--g',q.gap+1+'px')}
 crossPaint($('cross'));
 // ----- what is new -----
-const NEWS={v:'2.1.8',name:'Fixes & odds',L:[
+const NEWS={v:'2.1.9',name:'Fixes & odds',L:[
+ ['New in 2.1.9',['Every rarity reloads in its own way. Rare: a trick at the end. Epic: lights circle the weapon. Legendary: it floats in golden rings and loads itself. Mythic: it floats above a small planet of its own','The same goes for utilities, the Patch Kit too. Reload times stay the same','All bots are 5% stronger','Glass is a little easier to see. Glass now costs 50 keys and Plastic 25 keys','All Laurel skins are Common now','Fixed: an error with every reload of one Rattler skin','Donate tickets and laurels too, not only keys','Donating works in Bluetooth mode as well: in the lobby, in the match menu and after the match']],
  ['New in 2.1.8',['Nova, Supernova and Ultranova go to one random weapon now, and their tasks can come back. The ones you already have still fit every weapon','The Developer charm is a tiny copy of the Dev character now','You see your charm while you hold the gun','Five new secret codes','The belt of the Dev character fits','The numbers of a weapon no longer run into each other in a small window']],
  ['New in 2.1.7',['Plastic weapons are less see-through in a match','Black Glass is see-through now, and still black']],
  ['New in 2.1.6',['The buttons on the home page keep their colour under the mouse','Charm pictures show up the first time, not only the second','No more glowing squares in front of you while you shoot','Glass and Plastic weapons shine softly instead of flashing, and you can see them well in the menus']],
@@ -38,4 +39,4 @@ const Live={K:SAVE_KEY.replace(/^faceoff-/,'faceoff-live-'),t:0,old:null,
  check(){const q=this.read();if(!q)return;const age=Date.now()-q.t;if(age>12000||age<0)return this.settle(q);this.old=null;setTimeout(()=>{const n=this.read();if(n&&n.t===q.t&&!G.match)this.settle(n)},12500)}};
 
 // the banner at the top after somebody gave you keys
-function giftNote(who,n){const e=$('giftb');e.innerHTML=`<i class="key"></i> <b>${esc(who)}</b> just donated ${n} key${n>1?'s':''} to your account`;e.className='on';clearTimeout(giftNote.t);giftNote.t=setTimeout(()=>{e.className=''},6500)}
+function giftNote(who,n,k='k'){const e=$('giftb');e.innerHTML=`<i class="${GIFTS[k].i}"></i> <b>${esc(who)}</b> just donated ${giftWord(k,n)} to your account`;e.className='on';clearTimeout(giftNote.t);giftNote.t=setTimeout(()=>{e.className=''},6500)}

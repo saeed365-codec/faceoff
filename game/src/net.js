@@ -1,4 +1,8 @@
 // ---------- online: direct player-to-player rooms (PeerJS). The host keeps health, score and rounds. ----------
+// what a player can give to another one: the amounts on the buttons, the most at once and the most that one player gets in a day
+const GIFTS={k:{n:'key',i:'key',by:[1,5,10,25],max:100,day:500},t:{n:'ticket',i:'tix',by:[1,5,10,25],max:100,day:500},l:{n:'laurel',i:'leaf',by:[10,50,100,500],max:500,day:5000}};
+const giftKind=k=>k==='k'||k==='t'||k==='l'?k:'',giftWord=(k,n)=>`${n} ${GIFTS[k].n}${n===1?'':'s'}`,giftHave=k=>k==='l'?S.rk.lau:k==='t'?S.tickets:S.keys;
+function giftAdd(k,n){const v=Math.max(0,giftHave(k)+n);if(k==='l')S.rk.lau=v;else if(k==='t')S.tickets=v;else S.keys=v}
 const num=(v,a,b)=>Number.isFinite(+v)?clamp(+v,a,b):0;
 const cleanName=s=>String(s||'Player').replace(/[^\p{L}\p{N} _.-]/gu,'').trim().slice(0,14)||'Player';
 const cleanLoad=l=>Array.isArray(l)&&l.length===4&&l.every((x,i)=>WEAPONS[x]&&WEAPONS[x].slot===i)?l.slice():DEFAULT_SAVE().loadout;
@@ -19,7 +23,7 @@ const Net={role:null,peer:null,conns:[],lobby:[],id:'',mode:'1v1',up:0,status:''
  enter(c,code){this.conns=[c];c.on('open',()=>{rollRandom();c.send({t:'hello',...this.mine()});this.id=code;this.say('Joined. Waiting for the host to start...')});c.on('data',d=>{c.last=performance.now();try{this.fromHost(d)}catch(e){console.warn('bad message',e)}});c.on('close',()=>{if(this.role==='client')this.hostGone()})},
  hostGone(){const m=G.match,duel=m&&m.mode.n===1,who=m?m.actors[0].name:'The host';this.close();if(duel){if(m.phase!=='over')m.finish(m.me.team);UI.res.left=who;UI.draw();return}if(m)leaveMatch(1);if(this.via==='blue'){Direct.end();Direct.mode='join';UI.go('blue');Direct.tell('The link to the host is gone.');return}UI.go('online');this.say('The host closed the server.')},
  fail(e){const m={'peer-unavailable':'No server found with that ID.',network:'Cannot reach the online service. Check your internet, and play from the downloaded file in Chrome.','unavailable-id':'That ID was taken. Try again.'}[e.type]||'Connection problem. Please try again.';this.say(m)},
- close(){const D=this.conns.filter(c=>c.direct);this.role=null;this.rtt=0;this.pings={};const p=this.peer;this.peer=null;this.conns=[];this.me=0;for(const c of D)c.close();if(this.via==='blue')Direct.end();this.lobby=[];this.id='';if(p)p.destroy()},
+ close(){const D=this.conns.filter(c=>c.direct);this.role=null;this.owe={k:0,t:0,l:0};this.wait=0;this.rtt=0;this.pings={};const p=this.peer;this.peer=null;this.conns=[];this.me=0;for(const c of D)c.close();if(this.via==='blue')Direct.end();this.lobby=[];this.id='';if(p)p.destroy()},
  cast(d,skip){for(const c of this.conns)if(c.open&&c.pid&&c!==skip)c.send(d)},
  send(d){if(this.role==='client'){const c=this.conns[0];if(c&&c.open)c.send(d)}else this.cast(d)},
  act(id){return G.match&&G.match.actors.find(a=>a.id===id)},
@@ -32,7 +36,7 @@ const Net={role:null,peer:null,conns:[],lobby:[],id:'',mode:'1v1',up:0,status:''
  start(){if(S.rnd.mode){const L=Object.keys(MODES).filter(k=>!MODES[k].range&&MODES[k].n*2>=this.lobby.length);S.mode=this.mode=pick(L)}const md=MODES[this.mode],R=[];rollRandom({map:1});this.lobby[0]={...this.mine(),id:0};this.lobby.forEach((l,i)=>R.push({...l,team:md.solo?i:i%2}));const names=shuffle(BOT_NAMES);while(R.length<md.n*2){const i=R.length;R.push(makeBot(100+i,names.pop(),md.solo?i:i%2,!md.solo&&i%2&&R[i-1].isBot?R[i-1].loadout:0))}const map=S.map;
   for(const c of this.conns)c.send({t:'start',mode:this.mode,map,you:c.pid,r:R.map(({id,name,char,team,loadout,gear,finisher})=>({id,name,char,team,loadout,gear,finisher}))});startMatch({mode:this.mode,map,net:'host',roster:R.map(r=>({...r,local:r.id===0,remote:r.id>0&&r.id<100}))})},
  fromClient(c,d){const m=G.match;if(d.t==='hello'){if(this.lobby.some(l=>l.id===c.pid)||m)return;if(this.lobby.length>=this.max()){c.send({t:'full'});return}if(d.v!==VERSION){c.send({t:'old',v:VERSION});return}this.lobby.push({id:c.pid,name:cleanName(d.name),char:CHARS[d.char]?d.char:'rook',loadout:cleanLoad(d.loadout),gear:cleanGear(d.gear),finisher:FINISHERS[d.finisher]?d.finisher:'none'});this.sync();return}
-  if(d.t==='pong'){c.rtt=lerp(c.rtt||num(performance.now()-d.s,0,3000),num(performance.now()-d.s,0,3000),.35);return}if(d.t==='ping'){c.send({t:'pong',s:+d.s});return}if(d.t==='give'){this.gift(c.pid,num(d.to,0,999)|0,num(d.n,0,100)|0,c);return}
+  if(d.t==='pong'){c.rtt=lerp(c.rtt||num(performance.now()-d.s,0,3000),num(performance.now()-d.s,0,3000),.35);return}if(d.t==='ping'){c.send({t:'pong',s:+d.s});return}if(d.t==='give'){this.gift(c.pid,num(d.to,0,999)|0,num(d.n,0,999)|0,c,giftKind(d.k));return}
   const a=this.act(c.pid);if(!m||!a)return;
   if(d.t==='st'){if(d.tp!==a.tp||!a.alive)return;this.state(a,d.s)}
   else if(d.t==='shot'){this.remoteShot(a,d);this.cast({...d,id:a.id},c)}
@@ -52,7 +56,7 @@ const Net={role:null,peer:null,conns:[],lobby:[],id:'',mode:'1v1',up:0,status:''
   case'start':if(!MODES[d.mode]||!MAPS[d.map])return;startMatch({mode:d.mode,map:d.map,net:'client',roster:d.r.slice(0,10).map(r=>({id:+r.id,name:cleanName(r.name),char:CHARS[r.char]?r.char:'rook',team:+r.team,loadout:cleanLoad(r.loadout),gear:cleanGear(r.gear),finisher:r.finisher,local:r.id===d.you,remote:r.id!==d.you}))});break;
   case'ping':this.send({t:'pong',s:+d.s});return;case'pong':this.rtt=lerp(this.rtt||num(performance.now()-d.s,0,3000),num(performance.now()-d.s,0,3000),.35);return;
   case'pings':this.pings={};if(d.p&&typeof d.p==='object')for(const k of Object.keys(d.p).slice(0,12))this.pings[+k]=num(d.p[k],0,3000);UI.netPings();return;
-  case'gift':this.gotGift(cleanName(d.f),num(d.n,0,100)|0);return;case'gave':this.sent(d.ok?num(d.n,0,100)|0:0,cleanName(d.w));return;
+  case'gift':this.gotGift(cleanName(d.f),num(d.n,0,500)|0,giftKind(d.k));return;case'gave':{const k=giftKind(d.k),n=k?Math.min(num(d.n,0,500)|0,this.owe[k]):0;if(!n)return;this.owe[k]-=n;this.sent(d.ok?n:0,cleanName(d.w),k);return};
   case'chat':HUD.chat(cleanName(d.n),String(d.x||'').slice(0,120));break}
   if(!m)return;const a=this.act(d.id);switch(d.t){
   case'round':m.round=+d.n;m.score=d.score;for(const x of m.actors)if(d.pos[x.id])m.place(x,d.pos[x.id].map(v=>num(v,-99,99)));m.applyRound();break;
@@ -62,12 +66,12 @@ const Net={role:null,peer:null,conns:[],lobby:[],id:'',mode:'1v1',up:0,status:''
   case'snap':m.stop=!!d.z;if(d.x&&typeof d.x==='object'&&!Array.isArray(d.x))m.x=d.x;if(Array.isArray(d.sc)&&m.mode.own)m.score=d.sc.slice(0,2).map(v=>num(v,0,999));/* this side counted down a moment faster than the host: the match does not start twice */const early=d.p==='count'&&m.phase==='play'&&+d.c<.6;if(!early&&(Math.abs(m.t-d.c)>.3||m.phase!==d.p))m.t=num(d.c,0,999);if(!early&&m.phase!=='over'&&['count','play','end'].includes(d.p))m.phase=d.p;for(const s of d.a){const x=this.act(s[0]);if(!x)continue;x.hp=num(s[1],0,MAX_HP);x.kills=+s[2];x.deaths=+s[3];x.dmg=+s[4];if(Array.isArray(s[6])&&s[6].length===4&&!m.mode.lock&&s[6].every(w=>WEAPONS[w])){if(x!==m.me)x.loadout=s[6];else if(m.mode.noload&&x.alive&&s[6].join()!==x.loadout.join()){x.loadout=s[6];x.refill();m.hold(x)}}if(x!==m.me)this.state(x,s[5]);this.takeExtra(m,x,s[7])}break;
   case'push':if(a===m.me&&Array.isArray(d.v)&&a.alive)m.shove(a,num(d.v[0],-20,20),num(d.v[1],-5,12),num(d.v[2],-20,20));break;}},
  // ----- donations: keys from one player to another. Only while somebody else is on the server, and never more than you have -----
- others(){const me=this.role==='host'?0:this.me;return this.role&&this.via!=='blue'?this.lobby.filter(l=>l.id!==me&&l.id>=0):[]},
- give(to,n){n=Math.floor(n);if(!(n>0&&n<=100)||S.keys<n||!this.others().some(l=>l.id===to)||this.wait)return;if(this.role==='host'){const w=this.lobby.find(l=>l.id===to);if(this.gift(0,to,n))this.sent(n,w.name);return}this.wait=n;setTimeout(()=>{this.wait=0},4000);this.send({t:'give',to,n})},
+ others(){const me=this.role==='host'?0:this.me;return this.role?this.lobby.filter(l=>l.id!==me&&l.id>=0):[]},
+ give(to,n,k='k'){n=Math.floor(n);const G=GIFTS[k];if(!G||!(n>0&&n<=G.max)||giftHave(k)<n||!this.others().some(l=>l.id===to)||this.wait)return;if(this.role==='host'){const w=this.lobby.find(l=>l.id===to);if(this.gift(0,to,n,null,k))this.sent(n,w.name,k);return}this.wait=n;clearTimeout(this.waitT);this.waitT=setTimeout(()=>{this.wait=0},4000);/* what was sent and not answered yet: the host cannot take more than this */this.owe[k]+=n;this.send({t:'give',to,n,k})},owe:{k:0,t:0,l:0},
  // the host passes it on. True when it arrived
- gift(from,to,n,c){const f=this.lobby.find(l=>l.id===from),w=this.lobby.find(l=>l.id===to);let ok=!!(f&&w&&from!==to&&n>0);if(ok){if(to===0)this.gotGift(f.name,n);else{const q=this.conns.find(x=>x.pid===to&&x.open);if(q)q.send({t:'gift',f:f.name,n});else ok=false}}if(c)c.send({t:'gave',ok:ok?1:0,n,w:w?w.name:''});return ok},
- sent(n,who){this.wait=0;if(!n)return toast('The donation did not arrive. Nothing was taken.');S.keys=Math.max(0,S.keys-n);save();Snd.prize(1);toast(`You donated ${n} key${n>1?'s':''} to ${who}.`);UI.netStatus()},
- gotGift(who,n){if(!(n>0))return;/* at most 500 a day, so that nobody can break the game for somebody else */const d=Math.floor(Date.now()/864e5),q=S.don&&S.don.d===d?S.don:S.don={d,n:0};n=Math.min(n,500-q.n);if(n<=0)return;q.n+=n;S.keys+=n;save();Snd.prize(3);giftNote(who,n);UI.netStatus()},
+ gift(from,to,n,c,k){const f=this.lobby.find(l=>l.id===from),w=this.lobby.find(l=>l.id===to);let ok=!!(k&&f&&w&&from!==to&&n>0&&n<=GIFTS[k].max);if(ok){if(to===0)this.gotGift(f.name,n,k);else{const q=this.conns.find(x=>x.pid===to&&x.open);if(q)q.send({t:'gift',f:f.name,n,k});else ok=false}}if(c)c.send({t:'gave',ok:ok?1:0,n,k,w:w?w.name:''});return ok},
+ sent(n,who,k){this.wait=0;if(!n||!k)return toast('The donation did not arrive. Nothing was taken.');giftAdd(k,-n);save();Snd.prize(1);toast(`You donated ${giftWord(k,n)} to ${who}.`);UI.netStatus()},
+ gotGift(who,n,k){if(!(n>0)||!k)return;/* only so many a day, so that nobody can break the game for somebody else */const d=Math.floor(Date.now()/864e5),q=S.don&&S.don.d===d?S.don:S.don={d,n:0},f=k==='k'?'n':k;n=Math.min(n,GIFTS[k].day-(q[f]||0));if(n<=0)return;q[f]=(q[f]||0)+n;giftAdd(k,n);save();Snd.prize(3);giftNote(who,n,k);UI.netStatus()},
  // milliseconds there and back: a guest measures the way to the host, the host shows the slowest guest
  pings:{},pingOf(id){const n=id===0?0:this.pings[id];return n?` <small class="${n<90?'good':n<180?'mid':'bad'}">${Math.round(n)} ms</small>`:id===0?' <small>Host</small>':''},
  // once a second: how long the way to everybody is. The host tells all of them

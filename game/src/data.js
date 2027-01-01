@@ -1,5 +1,5 @@
 // ---------- Faceoff: all game data (every weapon, name and number here is original) ----------
-const VERSION='2.1.8';
+const VERSION='2.1.9';
 // the website: the game asks it for the newest version, and sends the player there to update
 const SITE='https://saeed365-codec.github.io/faceoff/',REPO='https://raw.githubusercontent.com/saeed365-codec/faceoff/main/';
 // bug reports and ideas: the player's own mail program opens with the text, the player sends it
@@ -176,7 +176,7 @@ const SKINS={
  orrery:{w:'kestrel',name:'Sunkeeper',tix:20,own:1,text:'A moon of silver holds a small sun, and three planets circle it on brass rings. Every shot sends them spinning, and the sun dims while you reload.'}
 };
 // the laurel set: one skin for every weapon, only in the Laurel skin crate
-for(const w in WEAPONS)SKINS['la_'+w]={w,name:'Laurel '+WEAPONS[w].name,r:WEAPONS[w].special?'legend':WEAPONS[w].slot?WEAPONS[w].slot===3?'common':'rare':'epic',cr:4,own:1};
+for(const w in WEAPONS)SKINS['la_'+w]={w,name:'Laurel '+WEAPONS[w].name,r:'common',cr:4,own:1};
 const WRAPS={
  none:{name:'No wrap'},
  // finishes: body, metal, furniture, sight
@@ -198,7 +198,7 @@ const WRAPS={
  beggar:{name:'Beggar',r:'common',src:'code',c:['#8a7256','#5d7a94']},redgreen:{name:'Red and Green',r:'common',src:'ranked',c:['#d8342c','#1f9a4d']},blackglass:{name:'Black Glass',r:'legend',src:'laurel',p:['#131826','#1a2133','#1f2739','#8fd8ff'],shine:1,glass:1,clear:.3,dark:1},toprank:{name:'Top Rank',r:'mythic',src:'ranked',nova:13,c:['#1a0b3d','#ffd34d']},
  f_master:{name:'Mastered',p:['#15171d','#2a2d36','#e8b23a','#ffe9a6'],shine:1,mastery:5},
  // you can see through them. clear: how much of the weapon is left to see
- glass:{name:'Glass',r:'epic',src:'shop',cost:15,clear:.06,p:['#e9fbff','#cfeefb','#dff6ff','#ffffff'],shine:1},plastic:{name:'Plastic',r:'rare',src:'shop',cost:10,clear:.6,p:['#ffb45e','#7fd4ff','#ff8fb0','#fff6c9']}
+ glass:{name:'Glass',r:'epic',src:'shop',cost:50,clear:.11,p:['#e9fbff','#cfeefb','#dff6ff','#ffffff'],shine:1},plastic:{name:'Plastic',r:'rare',src:'shop',cost:25,clear:.6,p:['#ffb45e','#7fd4ff','#ff8fb0','#fff6c9']}
 };
 const CHARMS={
  none:{name:'No charm'},
@@ -263,10 +263,10 @@ const CHARS={
 const BOT_NAMES=['Waffle','Nova','Carlo','Tom','Mark','Ben','Karla','Sara','Bean','Pickle','Biscuit','Yara','Otto','Ziggy','Pepper','Lina','Tofu','Hazel','Omar'];
 // fool: how often it keeps shooting at a raised guard, react: seconds before firing, err: aim error in radians, turn: turn speed, move: dodge skill, head: chance to aim at the head
 const SKILLS=[
- {id:'noob',pay:[1,0],name:'Noob',react:1.21,err:.143,turn:2.7,move:.09,head:0},{id:'easy',pay:[2,0],name:'Easy',react:.88,err:.099,turn:3.6,move:.225,head:.045},
- {id:'medium',pay:[3,0],name:'Medium',react:.66,err:.0682,turn:4.95,move:.36,head:.09},{id:'average',fool:.9,pay:[4,0],name:'Average',react:.528,err:.0506,turn:6.3,move:.495,head:.135},
- {id:'hard',fool:.8,pay:[5,0],name:'Hard',react:.396,err:.0352,turn:8.1,move:.63,head:.225},{id:'pro',fool:.65,pay:[6,0],name:'Pro',react:.286,err:.0231,turn:10.8,move:.765,head:.315},
- {id:'insane',fool:.5,pay:[7,0],name:'Insane',react:.198,err:.0143,turn:14.4,move:.9,head:.45},{id:'ultra',fool:.35,pay:[10,1],name:'Ultra Insane',react:.11,err:.0066,turn:21.6,move:.9,head:.63}];
+ {id:'noob',pay:[1,0],name:'Noob',react:1.149,err:.1358,turn:2.835,move:.0945,head:0},{id:'easy',pay:[2,0],name:'Easy',react:.836,err:.094,turn:3.78,move:.2363,head:.0473},
+ {id:'medium',pay:[3,0],name:'Medium',react:.627,err:.0648,turn:5.198,move:.378,head:.0945},{id:'average',fool:.855,pay:[4,0],name:'Average',react:.5016,err:.0481,turn:6.615,move:.5198,head:.1418},
+ {id:'hard',fool:.76,pay:[5,0],name:'Hard',react:.3762,err:.0334,turn:8.505,move:.6615,head:.2363},{id:'pro',fool:.6175,pay:[6,0],name:'Pro',react:.2717,err:.0219,turn:11.34,move:.8033,head:.3308},
+ {id:'insane',fool:.475,pay:[7,0],name:'Insane',react:.1881,err:.0136,turn:15.12,move:.945,head:.4725},{id:'ultra',fool:.3325,pay:[10,1],name:'Ultra Insane',react:.1045,err:.0063,turn:22.68,move:.945,head:.6615}];
 // what a win pays: by bot skill offline. Online is for fun, it pays and costs nothing
 const winPay=m=>m&&m.net?[0,0]:SKILLS[m?m.lvl:S.skill].pay,payText=([k,t])=>`${k} key${k>1?'s':''}`+(t?` and ${t} ticket${t>1?'s':''}`:'');
 const MODES={

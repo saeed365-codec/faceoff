@@ -141,7 +141,7 @@ input:not([type=range]){height:42px;border-radius:9px;border:2px solid var(--ink
 .mdt{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--m);margin-right:7px;vertical-align:0}.chip.on .mdt{box-shadow:0 0 0 1.5px #fff8}
 .tiles button{transition:transform .12s,filter .12s}.tiles button:hover{transform:translateX(4px);filter:brightness(1.1)}.tiles small{color:#fff;opacity:.94}.tiles .tc1{background:linear-gradient(105deg,#5f35c4,#7f4fe6)}.tiles .tc2{background:linear-gradient(105deg,#0b6a76,#138a93)}.tiles .tc3{background:linear-gradient(105deg,#09694f,#138a66)}.tiles .tc4{background:linear-gradient(105deg,#a11f6b,#cf3a8a)}.tiles .tc5{background:linear-gradient(105deg,#a33e0c,#c4581a)}.tiles .tc6{background:linear-gradient(105deg,#6f5408,#927015)}.tiles .tc7{background:linear-gradient(105deg,#1f4fbd,#3a70e6)}.tiles .tc8{background:linear-gradient(105deg,#2b2352,#4b3c86)}.tiles .tc9{background:linear-gradient(105deg,#8c2a1e,#b8422f)}.tiles .hot{background:linear-gradient(105deg,#ffc928,#ffdc6b)}.tiles .hot small{opacity:1}
 @media(prefers-reduced-motion:reduce){.tiles button{transition:none}.tiles button:hover{transform:none}}
-#giftb .key{display:inline-block;margin:0 18px 4px 4px;vertical-align:middle}
+#giftb .key{display:inline-block;margin:0 18px 4px 4px;vertical-align:middle}#giftb .tix,#giftb .leaf{display:inline-block;margin:0 10px 0 2px;vertical-align:middle}.givec .chip i{display:inline-block;vertical-align:middle;margin:0 8px 2px 0;--ink:#1c1633}.givec .chip .key{margin:0 9px 8px 2px}
 #toast{width:max-content;max-width:min(92vw,620px);text-align:center}
 @media(max-width:940px){.ttl{order:-2}.home h1{font-size:46px}.delb{margin-left:auto;order:3}.task.rare{flex-wrap:wrap}.task.rare>div{min-width:170px}}
 @media(max-width:560px){.task{gap:10px}.task .pay{min-width:88px;padding:9px 8px}.bpk{grid-template-columns:minmax(0,1fr)}.pg header h1{font-size:34px}}
@@ -165,3 +165,5 @@ input:not([type=range]){height:42px;border-radius:9px;border:2px solid var(--ink
 @media (orientation:landscape) and (max-width:720px){body.touching #tbs .tb{scale:.88}}
 /* weapon numbers: as many columns as really fit */
 .info dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:0 14px}
+
+/* a long word, like a code, breaks instead of running out of its box */.item,.bpi,.ri{word-break:break-word;overflow-wrap:anywhere}
